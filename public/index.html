@@ -526,7 +526,7 @@ body.live-mode .grille {
 body.live-mode .tv-feet { display: flex; justify-content: space-between; padding: 0 5em; }
 body.live-mode .tv-feet i { width: 6em; height: 1.4em; background: linear-gradient(#2b2118, #120c07); clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%); }
 @media (prefers-reduced-motion: reduce) { body.live-mode .tv-glass { animation: none; } }
-.soundbtn { display: none; position: fixed; right: 16px; bottom: 16px; z-index: 50; font: 600 14px/1 var(--f-body); padding: 10px 14px; border-radius: 999px; border: 1px solid var(--brass); background: rgba(8,18,24,.85); color: var(--text); cursor: pointer; }
+.soundbtn { display: none; position: fixed; right: 16px; bottom: 16px; z-index: 50; font: 700 16px/1 var(--f-body); padding: 14px 20px; animation: gatepulse 2s ease-in-out infinite; border-radius: 999px; border: 1px solid var(--brass); background: rgba(8,18,24,.85); color: var(--text); cursor: pointer; }
 body.live-mode.needs-tap .soundbtn { display: block; }
 </style>
 
@@ -819,7 +819,7 @@ body.live-mode.needs-tap .soundbtn { display: block; }
       </div>
 
       <p class="caption" id="caption" aria-live="polite"></p>
-      <button type="button" id="soundBtn" class="soundbtn">Tap for sound</button>
+      <button type="button" id="soundBtn" class="soundbtn">Click anywhere for sound</button>
       <p class="note" id="ttsNote" hidden></p>
     </section>
 
@@ -1496,11 +1496,31 @@ body.live-mode.needs-tap .soundbtn { display: block; }
   }
   if (liveMode) {
     document.body.classList.add('live-mode', 'needs-tap');
-    $('soundBtn').addEventListener('click', function () {
+    var unlocked = false;
+    function unlock(restart) {
+      if (unlocked) return;
+      unlocked = true;
       document.body.classList.remove('needs-tap');
+      ['pointerdown', 'keydown', 'touchend', 'click'].forEach(function (ev) { document.removeEventListener(ev, onGesture, true); });
       beep(1, 0.01, 0.0001);
-      if (gate.phase === 'news') { pause(); start(); }
-    });
+      if ($('voiceMode').value === 'studio') ensureAudio();
+      if (gate.phase === 'news') { if (restart && state.running) pause(); if (!state.running) start(); }
+    }
+    function onGesture() { unlock(true); }
+    $('soundBtn').addEventListener('click', onGesture);
+    // Any click, tap or key anywhere on the page turns the sound on, not just the button.
+    ['pointerdown', 'keydown', 'touchend', 'click'].forEach(function (ev) { document.addEventListener(ev, onGesture, true); });
+    // Where the browser already allows sound (OBS, an installed app, a site you visit a lot), no tap is needed.
+    setTimeout(function () {
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!beepCtx) beepCtx = new AC();
+        var done = function () { if (beepCtx.state === 'running') unlock(false); };
+        if (beepCtx.state === 'running') return done();
+        beepCtx.resume().then(done, function () {});
+      } catch (e) {}
+    }, 300);
     gateTick();
     setInterval(gateTick, 250);
     var pollShow = function () {
