@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 import { loadConfig } from './config.js';
 import { Store } from './store.js';
 import { runCycle } from './cycle.js';
@@ -119,12 +120,23 @@ export function createApp(cfg, deps = {}) {
     send(res, 200, data, { 'content-type': MIME[ext] || 'application/octet-stream', ...headers });
   }
 
+  let launcher = null;
+  if (cfg.adminToken) {
+    // Same data folder (the Railway volume) and the same admin token as the rest of the site.
+    process.env.ADMIN_TOKEN = process.env.ADMIN_TOKEN || cfg.adminToken;
+    process.env.DATA_DIR = process.env.DATA_DIR || cfg.dataDir;
+    try { launcher = createRequire(import.meta.url)('../launcher/server.js'); } catch (e) { (deps.log || console.log)('launcher failed to load:', e.message); }
+  }
+
   async function handle(req, res) {
     const url = new URL(req.url, 'http://localhost');
     const p = url.pathname;
     const method = req.method || 'GET';
 
     if (p === '/api/health') return json(res, 200, { ok: true });
+
+    // The coin launcher (admin only). It has its own login, wallet check and rate limits.
+    if (launcher && launcher.owns(p)) return launcher.handle(req, res);
 
     if (p.startsWith('/api/') && !allow(req)) return json(res, 429, { error: 'Too many requests' });
 

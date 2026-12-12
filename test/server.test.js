@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { createApp } from '../src/server.js';
-import { res, testConfig, rssXml, deps as mkDeps } from './helpers.js';
+import { res, testConfig, rssXml, NOW } from './helpers.js';
 
 async function boot(over = {}) {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'gh-srv-'));
@@ -13,7 +13,7 @@ async function boot(over = {}) {
     if (url.includes('alpha.test')) return res(rssXml([{ title: 'Solana memecoin volume surges 40%', url: 'https://alpha.test/2', hoursAgo: 1, summary: 'Volume rose 40% on the platform.' }]));
     return res('', 500);
   };
-  const app = createApp(cfg, { fetchImpl, log: () => {} });
+  const app = createApp(cfg, { fetchImpl, log: () => {}, now: () => NOW }); // fixed clock: the fixture feed is dated relative to NOW
   const port = await app.start(0);
   const base = `http://127.0.0.1:${port}`;
   return { app, base, dir, cfg };
@@ -71,5 +71,12 @@ test('audio route serves only hash-named files and static route cannot escape pu
     assert.equal((await fetch(`${base}/%2e%2e/package.json`)).status, 404);
     assert.equal((await fetch(`${base}/%E0%A4%A`)).status >= 400, true);
     assert.equal((await fetch(base + '/', { method: 'DELETE' })).status, 405);
+  } finally { await app.stop(); }
+});
+
+test('without ADMIN_TOKEN the launcher does not exist (404, not a login page)', async () => {
+  const { app, base } = await boot();
+  try {
+    for (const p of ['/admin', '/admin/tools', '/api/state']) assert.equal((await fetch(base + p)).status, 404, p);
   } finally { await app.stop(); }
 });

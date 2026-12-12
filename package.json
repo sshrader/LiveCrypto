@@ -4,11 +4,23 @@
   "private": true,
   "description": "Animated two-anchor crypto news desk that builds its stories from live feeds.",
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node src/server.js",
     "dev": "MOCK_LLM=1 node src/server.js",
-    "test": "node --test \"test/*.test.js\"",
-    "check-sources": "node scripts/check-sources.js"
+    "test": "node --test \"test/*.test.js\" && node launcher/test/spampad.test.js",
+    "check-sources": "node scripts/check-sources.js",
+    "build:launcher": "node launcher/build.mjs"
+  },
+  "devDependencies": {
+    "@pump-fun/pump-sdk": "4.3.1",
+    "@raydium-io/raydium-sdk-v2": "0.2.87-alpha",
+    "@solana/spl-token": "^0.4.8",
+    "@solana/web3.js": "^1.98.4",
+    "bn.js": "^5.2.2",
+    "buffer": "^6.0.3",
+    "esbuild": "^0.25.0"
   }
 }

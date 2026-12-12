@@ -56,6 +56,33 @@ See `.env.example`. The main ones:
 | `MOCK_LLM` | off | `1` writes template stories with no API call (for testing) |
 | `ADMIN_TOKEN` | none | Enables `POST /api/refresh` with header `x-admin-token` |
 
+## Coin launcher (`/admin`)
+
+A private page for launching **one** coin on pump.fun (or Raydium LaunchLab) from your own wallet. It is the SpamPad launcher, moved into `launcher/`, locked down and capped at one coin.
+
+- **Not public.** `/admin` shows a login. Without `ADMIN_TOKEN` set, `/admin` does not exist at all (404).
+- **Your keys stay in your wallet.** The browser builds the launch and your wallet (Phantom, Solflare) signs it. The server never sees a private key. Before signing, a built-in check allows only your coin and no more SOL than your first buy.
+- **One wallet only.** Launch sessions are accepted only for `ADMIN_WALLET`, and only after the signed-in admin proves it owns that wallet with a free signature.
+- **Devnet by default.** Nothing touches real SOL until you set `CLUSTER=mainnet`. Do a full test launch on devnet first.
+
+Variables (Railway):
+
+| Variable | Meaning |
+|---|---|
+| `ADMIN_TOKEN` | Login password for `/admin` (use 32+ random characters) |
+| `ADMIN_WALLET` | The one wallet address allowed to launch |
+| `PLATFORM_WALLET` | Set to the same wallet. pump.fun launches are off without it, and your own wallet takes no fee split |
+| `CLUSTER` | `devnet` (default) or `mainnet` |
+| `RPC_URL` / `DEVNET_RPC_URL` | A private RPC (Helius, QuickNode, Alchemy free tiers work). The public one rate-limits launches |
+| `PUBLIC_URL` | `https://memedesk.live`. Coin images and metadata are served from here |
+| `LAUNCH_MAX_BATCH` | Coins per launch, 1 to 3. Default 1 |
+
+Use: open `/admin`, sign in, Launch tab, fill in name, ticker, image, first buy, choose pump.fun, Review Launch, approve in your wallet. `/admin/tools` has the platform tools (creating a Raydium platform, listing a coin by hand).
+
+If you change files in `launcher/src`, rebuild the browser bundle with `npm install && npm run build:launcher` and commit `launcher/dist/launch.js`. The server does not need the packages at runtime, only that file.
+
+**This code launches real coins with real money.** It has tests, but the SpamPad README says it was never run against a live network. Test on devnet, then mainnet with a tiny first buy. Disclose on the stream that you launched the coin, and none of this is financial advice.
+
 ## Steering toward Solana meme coins
 
 Stories matching `PRIORITY_TOPICS` (Solana, memecoin, Pump.fun, BONK, WIF, Raydium, Jupiter, and so on) get a ranking boost, so they air before general crypto news. Change the list with `PRIORITY_TOPICS=a,b,c`. Google News items carry a headline only (no article text), so the writer is told to report just what the headline says. Add or replace feeds with `FEEDS="Name|url;Name|url"`; any Google News search works as `https://news.google.com/rss/search?q=<query>+when:2d&hl=en-US&gl=US&ceid=US:en`. A feed that fails shows up in `/api/status` and doesn't stop the others.
