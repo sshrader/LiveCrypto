@@ -1,4 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<script>if(!/(^|[?&])mode=(full|controls)(&|$)/.test(location.search))document.body.classList.add('live-mode','needs-tap');</script>
 <title>Purr & Bark Live</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
@@ -445,7 +446,7 @@ select {
   .ticker-track, .blink, .anchor.speaking .bob, .stage[data-live="on"] .onair i { animation: none; }
 }
 
-/* Stream view: open the page with ?mode=live. No controls, just the broadcast. */
+/* Stream view is the default. No controls, just the broadcast. Open ?mode=full for the controls page. */
 body.live-mode .top, body.live-mode .controls, body.live-mode .side, body.live-mode .foot, body.live-mode .note { display: none; }
 body.live-mode .wrap { max-width: none; padding: 0; display: flex; justify-content: center; }
 body.live-mode .grid { display: block; }
@@ -1408,7 +1409,7 @@ body.live-mode.needs-tap .soundbtn { display: block; }
   setInterval(tick, 1000);
 
   /* ------------------------- Live feed ------------------------- */
-  var liveMode = /(^|[?&])mode=live(&|$)/.test(location.search);
+  var liveMode = !/(^|[?&])mode=(full|controls)(&|$)/.test(location.search);
   if (liveMode) {
     document.body.classList.add('live-mode', 'needs-tap');
     $('soundBtn').addEventListener('click', function () {

@@ -17,7 +17,7 @@ No npm dependencies. Node 20+.
 2. Railway: **New Project → Deploy from GitHub repo**. It detects Node and uses `railway.json` (start `node src/server.js`, health check `/api/health`).
 3. **Variables**: add `LLM_API_KEY` (free, see "Free writer" below) or `ANTHROPIC_API_KEY`. Optional: `OPENAI_API_KEY` (AI voices), `ADMIN_TOKEN` (enables `POST /api/refresh`). Do not set `PORT`; Railway sets it.
 4. **Volume**: add one, mount path `/data`, and set `DATA_DIR=/data`. This keeps stories, the seen-list and audio across deploys. Without it everything rebuilds after each deploy.
-5. **Settings → Networking → Generate Domain**, open it, press *Go live*.
+5. **Settings → Networking → Generate Domain**, open it. The stream view is the default; add `?mode=full` for the page with controls, then press *Go live*.
 6. Check `https://<your-domain>/api/status`. It shows each feed's health, the last cycle (picked/built/rejected), and the last error. The first cycle runs about 3 s after boot.
 
 Run `npm run check-sources` (locally or in Railway's shell) to test every feed, DexScreener, and which writer/voice is configured.
