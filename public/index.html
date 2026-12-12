@@ -1191,7 +1191,7 @@ body.live-mode.needs-tap .soundbtn { display: block; }
     }
   }
   function clipInfo(url) {
-    return typeof url === 'string' && /^\/audio\/[a-f0-9]{40}\.mp3$/.test(url) ? { file: url } : null;
+    return typeof url === 'string' && /^\/audio\/[a-f0-9]{40}\.(mp3|wav)$/.test(url) ? { file: url } : null;
   }
   function fetchClip(info) {
     var url = info.file;

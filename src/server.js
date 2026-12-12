@@ -8,7 +8,7 @@ import { loadConfig } from './config.js';
 import { Store } from './store.js';
 import { runCycle } from './cycle.js';
 import { writerReady, writerLabel } from './llm.js';
-import { attachAudio, ttsEnabled } from './tts.js';
+import { attachAudio, ttsEnabled, ttsProvider, kokoroState } from './tts.js';
 import { SIGNOFF, WARMUP } from './static-segments.js';
 import { sha1 } from './util.js';
 
@@ -21,6 +21,7 @@ const MIME = {
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.mp3': 'audio/mpeg',
+  '.wav': 'audio/wav',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.ico': 'image/x-icon',
@@ -177,7 +178,8 @@ export function createApp(cfg, deps = {}) {
           errors: lastSummary.errors,
         },
         writer: writerLabel(cfg),
-        voices: ttsEnabled(cfg) ? 'openai' : 'browser',
+        voices: ttsEnabled(cfg) ? ttsProvider(cfg) : 'browser',
+        voiceError: kokoroState.error || undefined,
       });
     }
 
@@ -192,7 +194,7 @@ export function createApp(cfg, deps = {}) {
 
     if (p.startsWith('/audio/')) {
       const name = p.slice('/audio/'.length);
-      if (!/^[a-f0-9]{40}\.mp3$/.test(name)) return json(res, 404, { error: 'Not found' });
+      if (!/^[a-f0-9]{40}\.(mp3|wav)$/.test(name)) return json(res, 404, { error: 'Not found' });
       try {
         return await serveFile(res, path.join(cfg.dataDir, 'audio', name), {
           'cache-control': 'public, max-age=31536000, immutable',
@@ -227,11 +229,15 @@ export function createApp(cfg, deps = {}) {
   async function start(port = cfg.port) {
     await store.load();
     // Give the fixed segments voices too, so every line in the show sounds the same.
-    for (const s of Object.values(statics)) await attachAudio(s, cfg, d);
+    // Kokoro may need to download its model first, so never hold the server (and Railway's health check) waiting for it.
+    const staticAudio = Promise.all(Object.values(statics).map((s) => attachAudio(s, cfg, d)));
+    if (ttsProvider(cfg) === 'kokoro') staticAudio.catch(() => {});
+    else await staticAudio;
     if (!writerReady(cfg)) {
       d.log('WARNING: no story writer is configured (set LLM_API_KEY for a free model, or ANTHROPIC_API_KEY), so no stories will be written. Use MOCK_LLM=1 to test.');
     }
-    if (!ttsEnabled(cfg)) d.log('Voices: OPENAI_API_KEY not set, the page will use browser voices.');
+    if (!ttsEnabled(cfg)) d.log('Voices: set TTS_PROVIDER=kokoro (free) or OPENAI_API_KEY for studio voices. The page will use browser voices.');
+    else if (ttsProvider(cfg) === 'kokoro') d.log('Voices: Kokoro (free, on this server). The first clips wait for the model to download.');
     await new Promise((resolve) => server.listen(port, resolve));
     firstTimer = setTimeout(() => refresh(), 3000);
     timer = setInterval(() => refresh(), cfg.refreshMinutes * 60_000);

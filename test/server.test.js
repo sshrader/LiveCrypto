@@ -65,6 +65,11 @@ test('audio route serves only hash-named files and static route cannot escape pu
     await fs.writeFile(path.join(dir, 'state.json.secret'), 'x');
     assert.equal((await fetch(`${base}/audio/${name}`)).status, 200);
     assert.equal((await fetch(`${base}/audio/${'b'.repeat(40)}.mp3`)).status, 404);
+    const wav = 'c'.repeat(40) + '.wav';
+    await fs.writeFile(path.join(dir, 'audio', wav), 'RIFF');
+    const w = await fetch(`${base}/audio/${wav}`);
+    assert.equal(w.status, 200);
+    assert.equal(w.headers.get('content-type'), 'audio/wav');
     assert.equal((await fetch(`${base}/audio/..%2fstate.json`)).status, 404);
     assert.equal((await fetch(`${base}/audio/../state.json`)).status, 404);
     assert.equal((await fetch(`${base}/..%2f..%2fpackage.json`)).status, 404);

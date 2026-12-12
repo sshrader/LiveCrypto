@@ -70,6 +70,11 @@ export function loadConfig(env = process.env) {
     ttsModel: env.OPENAI_TTS_MODEL || 'gpt-4o-mini-tts',
     voiceLotti: env.TTS_VOICE_LOTTI || 'coral',
     voiceBram: env.TTS_VOICE_BRAM || 'onyx',
+    // TTS_PROVIDER=kokoro uses the free open-source Kokoro model on this server. Otherwise OpenAI if a key is set, else browser voices.
+    ttsProvider: (env.TTS_PROVIDER || '').toLowerCase(),
+    kokoroVoiceLotti: env.KOKORO_VOICE_LOTTI || 'af_heart',
+    kokoroVoiceBram: env.KOKORO_VOICE_BRAM || 'am_michael',
+    kokoroDtype: env.KOKORO_DTYPE || 'q8',
     feeds: parseFeeds(env.FEEDS) || DEFAULT_FEEDS,
     priorityTopics: (env.PRIORITY_TOPICS ? env.PRIORITY_TOPICS.split(',') : DEFAULT_PRIORITY_TOPICS).map((x) => x.trim().toLowerCase()).filter(Boolean),
     topics: (env.TOPICS ? env.TOPICS.split(',') : DEFAULT_TOPICS)

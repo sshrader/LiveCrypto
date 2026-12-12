@@ -52,7 +52,9 @@ See `.env.example`. The main ones:
 | `FEEDS` | built-in list | `Name|url;Name|url` |
 | `DEXSCREENER` | on | Set `0` to disable the movers segment |
 | `MIN_LIQUIDITY_USD`, `MIN_VOLUME_1H_USD` | 50000 / 10000 | Filters out thin pools |
-| `OPENAI_API_KEY`, `TTS_VOICE_LOTTI`, `TTS_VOICE_BRAM` | none, coral, onyx | AI voices |
+| `TTS_PROVIDER` | none | `kokoro` = free AI voices made on this server (see below). Without it, `OPENAI_API_KEY` (paid) or the browser's own voices |
+| `KOKORO_VOICE_LOTTI`, `KOKORO_VOICE_BRAM`, `KOKORO_DTYPE` | `af_heart`, `am_michael`, `q8` | Kokoro voices (other options: `af_bella`, `af_nova`, `am_adam`, `am_eric`, `bm_george`...) and model size |
+| `OPENAI_API_KEY`, `TTS_VOICE_LOTTI`, `TTS_VOICE_BRAM` | none, coral, onyx | OpenAI voices (paid) |
 | `MOCK_LLM` | off | `1` writes template stories with no API call (for testing) |
 | `ADMIN_TOKEN` | none | Enables `POST /api/refresh` with header `x-admin-token` |
 
@@ -114,3 +116,7 @@ At defaults a cycle sends ~3 items to Claude (a few thousand tokens), so roughly
 npm run dev     # MOCK_LLM=1, no keys needed
 npm test
 ```
+
+## Free AI voices (Kokoro)
+
+Set `TTS_PROVIDER=kokoro` on Railway and keep the Volume at `/data`. The server downloads the open-source Kokoro model (about 100 MB, once, into `/data/models`) and makes one clip per spoken line, saved in `/data/audio` and reused. It needs a few hundred MB of RAM and runs on the CPU, one clip at a time, so the first stories after a deploy appear a little later. If the model cannot load, `/api/status` shows `voiceError`, the stories still go out, and the page uses the browser's voices. The page needs "Studio voices (AI)" selected, which is the default when clips exist.
