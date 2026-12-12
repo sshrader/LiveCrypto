@@ -648,7 +648,27 @@ const MIME = { '.html': 'text/html; charset=utf-8' };
 // Paths that stay public: coin metadata and images (pump.fun fetches them), finished coin pages, and the page's own static files.
 const PUBLIC_RE = /^\/(?:metadata\/[a-f0-9]{16}\.json|images\/[a-f0-9]{16}\.png|api\/coin\/[1-9A-HJ-NP-Za-km-z]{32,44}|coin\/[1-9A-HJ-NP-Za-km-z]{32,44}|style\.css|app\.js|launch\.js|fonts\/souvenir-bold\.woff2|share-card\.png|favicon\.svg|favicon\.ico|apple-touch-icon\.png)$/;
 // Everything this module answers when it is mounted inside the Meme Desk server.
-const OWNS_RE = /^\/(?:admin(?:\/.*)?|api\/(?:challenge|reserve|metadata|launched|release|state|prices|ai\/(?:ideas|logo)|admin\/(?:release|state|attach)|rpc\/(?:mainnet|devnet)|coin\/[^/]+)|coin\/[^/]+|metadata\/[^/]+|images\/[^/]+|style\.css|app\.js|launch\.js|fonts\/souvenir-bold\.woff2|share-card\.png|favicon\.svg|favicon\.ico|apple-touch-icon\.png)$/;
+const OWNS_RE = /^\/(?:admin(?:\/.*)?|api\/(?:challenge|reserve|metadata|launched|release|state|prices|ai\/(?:ideas|logo)|admin\/(?:release|state|attach|show)|rpc\/(?:mainnet|devnet)|coin\/[^/]+)|coin\/[^/]+|metadata\/[^/]+|images\/[^/]+|style\.css|app\.js|launch\.js|fonts\/souvenir-bold\.woff2|share-card\.png|favicon\.svg|favicon\.ico|apple-touch-icon\.png)$/;
+
+// ---- Meme Desk: show switch. The public page reads show.json from the shared data folder (GET /api/show on the main server). ----
+const SHOW_FILE = path.join(DATA_DIR, 'show.json');
+const clampInt = (v, lo, hi, d) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
+function readShow() {
+  try { const j = JSON.parse(fs.readFileSync(SHOW_FILE, 'utf8')); if (j && (j.state === 'live' || j.state === 'standby')) return j; } catch (e) {}
+  return { state: 'standby', startedAt: 0, countdownSec: 15, introSec: 8 };
+}
+async function adminShow(req, res) {
+  if (req.method === 'GET') return send(res, 200, { ...readShow(), serverNow: Date.now() });
+  const b = await jsonBody(req, res, 2000); if (!b) return;
+  const cur = readShow();
+  let next;
+  if (b.action === 'go') next = { state: 'live', startedAt: Date.now(), countdownSec: clampInt(b.countdownSec, 0, 120, cur.countdownSec), introSec: clampInt(b.introSec, 0, 30, cur.introSec) };
+  else if (b.action === 'stop') next = { ...cur, state: 'standby' };
+  else return send(res, 400, { error: 'Use action "go" or "stop".' });
+  const tmp = SHOW_FILE + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(next)); fs.renameSync(tmp, SHOW_FILE);
+  send(res, 200, { ...next, serverNow: Date.now() });
+}
 async function handle(req, res) {
   try {
     const uu = new URL(req.url, 'http://x'); const p = uu.pathname;
@@ -665,6 +685,7 @@ async function handle(req, res) {
       if (!needSession(req, res, false)) return;
       if (req.method === 'POST' && !sameOrigin(req)) return send(res, 403, { error: 'Wrong origin.' });
     }
+    if (p === '/api/admin/show' && (req.method === 'GET' || req.method === 'POST')) return await adminShow(req, res);
     if (req.method === 'POST' && p === '/api/ai/ideas') return await aiIdeas(req, res);
     if (req.method === 'POST' && p === '/api/ai/logo') return await aiLogo(req, res);
     if (req.method === 'POST' && p === '/api/challenge') return await challenge(req, res);

@@ -140,6 +140,16 @@ export function createApp(cfg, deps = {}) {
 
     if (p.startsWith('/api/') && !allow(req)) return json(res, 429, { error: 'Too many requests' });
 
+    if (p === '/api/show') {
+      if (method !== 'GET' && method !== 'HEAD') return json(res, 405, { error: 'Method not allowed' });
+      let sh = { state: 'standby', startedAt: 0, countdownSec: 15, introSec: 8 };
+      try {
+        const j = JSON.parse(await fs.readFile(path.join(cfg.dataDir, 'show.json'), 'utf8'));
+        if (j && (j.state === 'live' || j.state === 'standby')) sh = j;
+      } catch {}
+      return json(res, 200, { state: sh.state, startedAt: sh.startedAt, countdownSec: sh.countdownSec, introSec: sh.introSec, serverNow: Date.now() });
+    }
+
     if (p === '/api/stories') {
       if (method !== 'GET' && method !== 'HEAD') return json(res, 405, { error: 'Method not allowed' });
       const body = payload();

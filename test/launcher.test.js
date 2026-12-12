@@ -138,6 +138,24 @@ test('with no ADMIN_WALLET configured, launching is refused outright', async () 
   finally { process.env.ADMIN_WALLET = keep; }
 });
 
+test('show switch: public page starts in standby, only the admin can Go or Stop', async () => {
+  const pub = await (await call('/api/show')).json();
+  assert.equal(pub.state, 'standby');
+  assert.equal((await post('/api/admin/show', { action: 'go' })).status, 401);
+  assert.equal((await call('/api/admin/show')).status, 401);
+  assert.equal((await post('/api/admin/show', { action: 'go' }, { cookie, origin: 'https://evil.example' })).status, 403);
+  assert.equal((await post('/api/admin/show', { action: 'nope' }, { cookie })).status, 400);
+  const before = Date.now();
+  const go = await (await post('/api/admin/show', { action: 'go', countdownSec: 999 }, { cookie })).json();
+  assert.equal(go.state, 'live');
+  assert.equal(go.countdownSec, 120); // clamped
+  const live = await (await call('/api/show')).json();
+  assert.equal(live.state, 'live');
+  assert.ok(live.startedAt >= before && live.serverNow >= live.startedAt);
+  assert.equal((await (await post('/api/admin/show', { action: 'stop' }, { cookie })).json()).state, 'standby');
+  assert.equal((await (await call('/api/show')).json()).state, 'standby');
+});
+
 test('sign out clears the cookie; repeated wrong tokens get locked out', async () => {
   const out = await post('/admin/logout', {}, { cookie });
   assert.match(out.headers.get('set-cookie'), /Max-Age=0/);

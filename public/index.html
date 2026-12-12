@@ -446,6 +446,19 @@ select {
   .ticker-track, .blink, .anchor.speaking .bob, .stage[data-live="on"] .onair i { animation: none; }
 }
 
+
+/* Show gate: standby slate, countdown and intro card (stream view only) */
+.gate { position: absolute; inset: 0; z-index: 30; display: none; align-items: center; justify-content: center; text-align: center; background: radial-gradient(ellipse at 50% 40%, #12408f 0%, #0a1d44 60%, #050d22 100%); color: #fff; container-type: inline-size; }
+body.live-mode .gate:not([hidden]) { display: flex; }
+.gate-in { padding: 4cqw; }
+.gate-kicker { font: 600 clamp(11px, 2.4cqw, 26px)/1 var(--f-mono); letter-spacing: .28em; text-transform: uppercase; color: #ffd23f; }
+.gate-big { margin: .3em 0; font: 700 clamp(40px, 13cqw, 150px)/1 var(--f-display); letter-spacing: .04em; text-transform: uppercase; text-shadow: 0 .04em .2em rgba(0,0,0,.5); }
+.gate[data-phase="count"] .gate-big { font-size: clamp(80px, 30cqw, 340px); color: #ffd23f; }
+.gate-sub { font: 500 clamp(11px, 2.2cqw, 24px)/1.3 var(--f-body); color: #cfe0ff; }
+.gate[data-phase="standby"] .gate-big, .gate[data-phase="intro"] .gate-big { animation: gatepulse 2.4s ease-in-out infinite; }
+@keyframes gatepulse { 50% { opacity: .72; } }
+@media (prefers-reduced-motion: reduce) { .gate .gate-big { animation: none !important; } }
+
 /* Stream view is the default. No controls, just the broadcast. Open ?mode=full for the controls page. */
 body.live-mode .top, body.live-mode .controls, body.live-mode .side, body.live-mode .foot, body.live-mode .note { display: none; }
 body.live-mode .wrap { max-width: none; padding: 0; display: flex; justify-content: center; }
@@ -773,6 +786,13 @@ body.live-mode.needs-tap .soundbtn { display: block; }
         <div class="ticker" aria-hidden="true">
           <div class="ticker-label">NEWS</div>
           <div class="ticker-view"><div class="ticker-track" id="tickerTrack"></div></div>
+        </div>
+        <div class="gate" id="gate" data-phase="" hidden>
+          <div class="gate-in">
+            <div class="gate-kicker" id="gateKicker"></div>
+            <div class="gate-big" id="gateBig"></div>
+            <div class="gate-sub" id="gateSub"></div>
+          </div>
         </div>
       </div>
             <i class="tv-glass" aria-hidden="true"></i>
@@ -1410,13 +1430,91 @@ body.live-mode.needs-tap .soundbtn { display: block; }
 
   /* ------------------------- Live feed ------------------------- */
   var liveMode = !/(^|[?&])mode=(full|controls)(&|$)/.test(location.search);
+  /* In the stream view the admin's Go switch decides what shows: standby slate, countdown, intro card, then the news. */
+  var gate = { phase: liveMode ? 'standby' : 'news', known: false, offset: 0, show: null, lastBeep: -1, introBeeped: false };
+  var beepCtx = null;
+  function beep(freq, dur, vol, when) {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!beepCtx) beepCtx = new AC();
+      if (beepCtx.state === 'suspended') beepCtx.resume();
+      if (beepCtx.state !== 'running') return;
+      var t0 = beepCtx.currentTime + (when || 0);
+      var o = beepCtx.createOscillator(), g = beepCtx.createGain();
+      o.type = 'triangle'; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol || 0.15, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(beepCtx.destination);
+      o.start(t0); o.stop(t0 + dur + 0.05);
+    } catch (e) {}
+  }
+  function stinger() { [523, 659, 784, 1047].forEach(function (f, i) { beep(f, 0.5, 0.16, i * 0.16); }); }
+  function setGate(phase, kicker, big, sub) {
+    var g = $('gate');
+    g.hidden = phase === 'news';
+    g.setAttribute('data-phase', phase);
+    $('gateKicker').textContent = kicker || '';
+    $('gateBig').textContent = big || '';
+    $('gateSub').textContent = sub || '';
+    if (phase !== 'news') {
+      var cap = phase === 'standby' ? 'Starting soon. Stand by for Purr & Bark.' : phase === 'count' ? 'We go live in a moment.' : 'Welcome to Purr & Bark.';
+      if (gate.cap !== cap) { gate.cap = cap; showCaption('desk', cap); }
+    } else gate.cap = null;
+  }
+  function gateTick() {
+    if (!liveMode) return;
+    var sh = gate.show, next;
+    if (!gate.known || !sh || sh.state !== 'live') {
+      next = 'standby';
+      setGate('standby', 'Purr & Bark', 'Starting soon', gate.known ? 'Stand by. The show begins shortly.' : 'Connecting...');
+      gate.lastBeep = -1; gate.introBeeped = false;
+    } else {
+      var t = (Date.now() + gate.offset - sh.startedAt) / 1000;
+      var cd = sh.countdownSec, intro = sh.introSec;
+      if (t < 0) t = 0;
+      if (t < cd) {
+        next = 'count';
+        var n = Math.ceil(cd - t);
+        setGate('count', 'Going live in', String(n), 'Purr & Bark');
+        if (n !== gate.lastBeep) { gate.lastBeep = n; if (n <= 5) beep(n === 1 ? 880 : 660, 0.18, 0.14); }
+      } else if (t < cd + intro) {
+        next = 'intro';
+        setGate('intro', 'Live from the desk', 'Purr & Bark', 'Meme coins, Solana and the day\u2019s crypto headlines');
+        if (!gate.introBeeped) { gate.introBeeped = true; stinger(); }
+      } else {
+        next = 'news';
+        setGate('news');
+      }
+    }
+    if (next !== gate.phase) {
+      gate.phase = next;
+      if (next === 'news') { if (!state.running && SEGMENTS.length) start(); }
+      else if (state.running) pause();
+    }
+  }
   if (liveMode) {
     document.body.classList.add('live-mode', 'needs-tap');
     $('soundBtn').addEventListener('click', function () {
       document.body.classList.remove('needs-tap');
-      pause();
-      start();
+      beep(1, 0.01, 0.0001);
+      if (gate.phase === 'news') { pause(); start(); }
     });
+    gateTick();
+    setInterval(gateTick, 250);
+    var pollShow = function () {
+      fetch('api/show', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+        if (!j || (j.state !== 'live' && j.state !== 'standby')) return;
+        var wasLive = gate.show && gate.show.state === 'live' && gate.show.startedAt;
+        gate.offset = Number(j.serverNow) - Date.now();
+        if (!gate.show || gate.show.startedAt !== j.startedAt || gate.show.state !== j.state) { gate.lastBeep = -1; gate.introBeeped = false; }
+        gate.show = j; gate.known = true;
+        gateTick();
+      }).catch(function () {});
+    };
+    pollShow();
+    setInterval(pollShow, 4000);
   }
   var POLL_MS = 30000, etag = null, version = null, failures = 0, firstLoad = true;
 
@@ -1474,7 +1572,7 @@ body.live-mode.needs-tap .soundbtn { display: block; }
     $('goBtn').disabled = false;
     $('nextBtn').disabled = false;
     firstLoad = false;
-    if (liveMode && !state.running) start();
+    if (liveMode && !state.running && gate.phase === 'news') start();
   }
   function poll() {
     if (typeof fetch !== 'function') return;
