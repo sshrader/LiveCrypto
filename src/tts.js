@@ -1,43 +1,16 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import os from 'node:os';
+import { fork } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { sha1 } from './util.js';
 
 export const ttsProvider = (cfg) => (cfg.ttsProvider === 'kokoro' ? 'kokoro' : cfg.openaiKey && cfg.ttsProvider !== 'off' ? 'openai' : 'none');
 export const ttsEnabled = (cfg) => ttsProvider(cfg) !== 'none';
 
-// ---- Kokoro: free, open-source, runs on this server (CPU). The model downloads once into DATA_DIR/models. ----
-export const kokoroState = { ready: false, error: '' };
-let kokoroLoad = null;
-let kokoroQueue = Promise.resolve();
-function loadKokoro(cfg) {
-  if (!kokoroLoad) {
-    kokoroLoad = (async () => {
-      const { KokoroTTS, env } = await import('kokoro-js');
-      try { env.cacheDir = path.join(cfg.dataDir, 'models'); } catch { /* keep the default cache */ }
-      const tts = await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', { dtype: cfg.kokoroDtype, device: 'cpu' });
-      kokoroState.ready = true;
-      kokoroState.error = '';
-      return tts;
-    })().catch((e) => { kokoroState.error = e.message; kokoroLoad = null; throw e; }); // retry on the next clip
-  }
-  return kokoroLoad;
-}
-async function synthKokoro(text, who, cfg, deps) {
-  const voice = who === 'lotti' ? cfg.kokoroVoiceLotti : cfg.kokoroVoiceBram;
-  if (deps.kokoroSynth) return deps.kokoroSynth(text, voice);
-  const run = async () => {
-    const tts = await loadKokoro(cfg);
-    const audio = await tts.generate(text, { voice });
-    return Buffer.from(audio.toWav());
-  };
-  // One clip at a time: the model is CPU bound.
-  const job = kokoroQueue.then(run, run);
-  kokoroQueue = job.catch(() => {});
-  return job;
-}
-
 const exists = (f) => fs.access(f).then(() => true, () => false);
 
+// ---- OpenAI voices (paid) ----
 async function synth(text, who, cfg, deps) {
   const voice = who === 'lotti' ? cfg.voiceLotti : cfg.voiceBram;
   const body = { model: cfg.ttsModel, voice, input: text, response_format: 'mp3' };
@@ -57,6 +30,67 @@ async function synth(text, who, cfg, deps) {
   return Buffer.from(await res.arrayBuffer());
 }
 
+// ---- Kokoro: free, open-source, runs on this server (CPU). The model downloads once into DATA_DIR/models. ----
+// It runs in a separate, low-priority process so a busy CPU or a memory spike cannot stall the website or the news fetching.
+export const kokoroState = { ready: false, error: '' };
+const WORKER = fileURLToPath(new URL('./kokoro-worker.mjs', import.meta.url));
+let child = null;
+let nextId = 1;
+const pending = new Map();
+let kokoroQueue = Promise.resolve();
+
+function failAll(message) {
+  for (const p of pending.values()) { clearTimeout(p.timer); p.reject(new Error(message)); }
+  pending.clear();
+}
+function getChild(cfg) {
+  if (child && child.connected) return child;
+  const c = fork(WORKER, [], {
+    execArgv: [],
+    env: { ...process.env, KOKORO_CACHE_DIR: path.join(cfg.dataDir, 'models'), KOKORO_DTYPE: cfg.kokoroDtype },
+    stdio: ['ignore', 'inherit', 'inherit', 'ipc'],
+  });
+  try { os.setPriority(c.pid, 19); } catch { /* not allowed here: fine */ }
+  c.on('message', (m) => {
+    if (m && m.ready) { kokoroState.ready = true; kokoroState.error = ''; return; }
+    const p = m && pending.get(m.id);
+    if (!p) return;
+    pending.delete(m.id);
+    clearTimeout(p.timer);
+    if (m.error) { kokoroState.error = m.error; p.reject(new Error(m.error)); } else p.resolve(Buffer.from(m.wav, 'base64'));
+  });
+  c.on('exit', (code, signal) => {
+    if (child === c) child = null;
+    kokoroState.ready = false;
+    const why = `voice process stopped (${signal || 'code ' + code})`;
+    if (pending.size) kokoroState.error = why;
+    failAll(why);
+  });
+  c.on('error', (e) => { kokoroState.error = e.message; failAll(e.message); });
+  child = c;
+  return c;
+}
+function kokoroRequest(text, voice, cfg) {
+  return new Promise((resolve, reject) => {
+    let c;
+    try { c = getChild(cfg); } catch (e) { kokoroState.error = e.message; return reject(e); }
+    const id = nextId++;
+    // The first clip waits for the model download, so it gets longer.
+    const timer = setTimeout(() => { pending.delete(id); reject(new Error('voice clip timed out')); }, kokoroState.ready ? 120_000 : 900_000);
+    pending.set(id, { resolve, reject, timer });
+    c.send({ id, text, voice }, (err) => { if (err) { pending.delete(id); clearTimeout(timer); reject(err); } });
+  });
+}
+function synthKokoro(text, who, cfg, deps) {
+  const voice = who === 'lotti' ? cfg.kokoroVoiceLotti : cfg.kokoroVoiceBram;
+  if (deps.kokoroSynth) return deps.kokoroSynth(text, voice);
+  // One clip at a time: the model is CPU bound.
+  const job = kokoroQueue.then(() => kokoroRequest(text, voice, cfg), () => kokoroRequest(text, voice, cfg));
+  kokoroQueue = job.catch(() => {});
+  return job;
+}
+export function stopKokoro() { if (child) { try { child.kill(); } catch { /* gone */ } child = null; } failAll('stopped'); }
+
 /**
  * Give every line an audio clip. All or nothing per story: if any line fails,
  * the story goes out without audio and the page falls back to the browser's voices.
@@ -74,7 +108,17 @@ export async function attachAudio(story, cfg, deps) {
       const key = sha1(`${kokoro ? 'kokoro' : cfg.ttsModel}|${voice}|${who}|${text}`);
       const file = path.join(dir, key + '.' + ext);
       if (!(await exists(file))) {
-        const buf = kokoro ? await synthKokoro(text, who, cfg, deps) : await synth(text, who, cfg, deps);
+        let buf;
+        if (kokoro) {
+          // The voice process can be restarted or busy: try each line a few times before giving up on the whole story.
+          for (let attempt = 1; ; attempt++) {
+            try { buf = await synthKokoro(text, who, cfg, deps); break; } catch (e) {
+              if (attempt >= 3) throw e;
+              deps.log?.('voice clip failed, retrying:', e.message);
+              await new Promise((r) => setTimeout(r, deps.retryDelayMs ?? 2000));
+            }
+          }
+        } else buf = await synth(text, who, cfg, deps);
         const tmp = file + '.tmp';
         await fs.writeFile(tmp, buf);
         await fs.rename(tmp, file);

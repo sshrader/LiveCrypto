@@ -8,7 +8,7 @@ import { loadConfig } from './config.js';
 import { Store } from './store.js';
 import { runCycle } from './cycle.js';
 import { writerReady, writerLabel } from './llm.js';
-import { attachAudio, ttsEnabled, ttsProvider, kokoroState } from './tts.js';
+import { attachAudio, ttsEnabled, ttsProvider, kokoroState, stopKokoro } from './tts.js';
 import { SIGNOFF, WARMUP } from './static-segments.js';
 import { sha1 } from './util.js';
 
@@ -250,6 +250,7 @@ export function createApp(cfg, deps = {}) {
     if (timer) clearInterval(timer);
     if (firstTimer) clearTimeout(firstTimer);
     timer = firstTimer = null;
+    stopKokoro();
     await new Promise((resolve) => server.close(resolve));
     server.closeAllConnections?.();
     try {

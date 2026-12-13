@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { attachAudio, pruneAudio, ttsProvider, ttsEnabled } from '../src/tts.js';
+import { attachAudio, pruneAudio, ttsProvider, ttsEnabled, stopKokoro, kokoroState } from '../src/tts.js';
 import { testConfig } from './helpers.js';
 
 const story = () => ({ id: 's1', lines: [['lotti', 'Hello there.'], ['bram', 'Good evening.']] });
@@ -33,9 +33,18 @@ test('if Kokoro fails, the story goes out without audio so the page uses browser
   const dataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'tts-'));
   const cfg = testConfig({ dataDir, ttsProvider: 'kokoro' });
   const logs = [];
-  const out = await attachAudio(story(), cfg, { log: (...a) => logs.push(a.join(' ')), kokoroSynth: async () => { throw new Error('model missing'); } });
+  const out = await attachAudio(story(), cfg, { log: (...a) => logs.push(a.join(' ')), retryDelayMs: 1, kokoroSynth: async () => { throw new Error('model missing'); } });
   assert.deepEqual(out.lines, [['lotti', 'Hello there.'], ['bram', 'Good evening.']]);
   assert.match(logs.join(), /model missing/);
+});
+
+test('a flaky clip is retried before the story loses its audio', async () => {
+  const dataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'tts-'));
+  let n = 0;
+  const deps = { log: () => {}, retryDelayMs: 1, kokoroSynth: async () => { if (++n < 3) throw new Error('busy'); return Buffer.from('RIFFok'); } };
+  const out = await attachAudio({ id: 's', lines: [['lotti', 'One.']] }, testConfig({ dataDir, ttsProvider: 'kokoro' }), deps);
+  assert.match(out.lines[0][2], /\.wav$/);
+  assert.equal(n, 3);
 });
 
 test('pruning removes old .wav clips nobody uses and keeps current ones', async () => {
@@ -46,4 +55,16 @@ test('pruning removes old .wav clips nobody uses and keeps current ones', async 
   const removed = await pruneAudio(testConfig({ dataDir }), [{ lines: [['lotti', 't', '/audio/' + keep]] }], Date.now() + 10 * 3.6e6);
   assert.equal(removed, 1);
   assert.deepEqual(await fs.readdir(dir), [keep]);
+});
+
+test('the voice runs in its own process and comes back as a .wav clip', async () => {
+  process.env.KOKORO_FAKE = '1';
+  const dataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'tts-'));
+  try {
+    const out = await attachAudio(story(), testConfig({ dataDir, ttsProvider: 'kokoro' }), { log: () => {} });
+    assert.equal(out.lines.length, 2);
+    for (const l of out.lines) assert.match(l[2], /\.wav$/);
+    assert.equal((await fs.readFile(path.join(dataDir, 'audio', path.basename(out.lines[1][2])))).toString(), 'RIFFfake');
+    assert.equal(kokoroState.ready, true);
+  } finally { stopKokoro(); delete process.env.KOKORO_FAKE; }
 });
