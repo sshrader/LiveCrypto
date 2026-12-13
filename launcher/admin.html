@@ -107,20 +107,20 @@
   function ulog(t){var d=document.createElement('div');d.textContent=t+'…';$('ulog').appendChild(d);return function(s,x){d.className=s;d.textContent=t+(x?': '+x:'')}}
   async function checkPump(){
     var box=$('pumplist');box.textContent='';
-    if(!window.Meme DeskLaunch){box.textContent='Launch code missing. Run npm run build.';return}
+    if(!window.SpamPadLaunch){box.textContent='Launch code missing. Run npm run build.';return}
     if(!splitCoins.length){box.appendChild(el('p','note','No pump.fun coins with a fee share yet.'));return}
     $('chkpump').disabled=true;
     for(var i=0;i<splitCoins.length;i++){
       await (async function(c){
         var row=el('div','feerow'),t=el('span',null,'$'+c.symbol+': reading…');row.appendChild(t);box.appendChild(row);
         try{
-          var n=await window.Meme DeskLaunch.pumpCoinFees(cluster,c.mint);
+          var n=await window.SpamPadLaunch.pumpCoinFees(cluster,c.mint);
           t.textContent='$'+c.symbol+': '+n.toFixed(6)+' SOL waiting, '+(c.shareBps/100)+'% is yours';
           if(n>0){var b=el('button','go','Pay out');b.type='button';row.appendChild(b);b.addEventListener('click',async function(){
             var p=(window.phantom&&window.phantom.solana)||window.solana;$('ulog').textContent='';
             if(!p){ulog('Wallet')('err','Phantom was not found');return}
             b.disabled=true;
-            try{var r=await p.connect();await window.Meme DeskLaunch.payOutPumpFees({cluster:cluster,wallet:p,user:r.publicKey.toString(),mint:c.mint},ulog);checkPump()}catch(e){console.error(e);ulog('Stopped')('err',(e&&e.message)||String(e));b.disabled=false}
+            try{var r=await p.connect();await window.SpamPadLaunch.payOutPumpFees({cluster:cluster,wallet:p,user:r.publicKey.toString(),mint:c.mint},ulog);checkPump()}catch(e){console.error(e);ulog('Stopped')('err',(e&&e.message)||String(e));b.disabled=false}
           })}
         }catch(e){console.error(e);t.textContent='$'+c.symbol+': could not read'}
       })(splitCoins[i]);
@@ -133,22 +133,22 @@
   async function withWallet(fn){
     var p=(window.phantom&&window.phantom.solana)||window.solana;
     $('plog').textContent='';
-    if(!window.Meme DeskLaunch){plog('Launch code')('err','missing. Run npm run build.');return}
+    if(!window.SpamPadLaunch){plog('Launch code')('err','missing. Run npm run build.');return}
     if(!p){plog('Wallet')('err','Phantom was not found');return}
     $('mkplat').disabled=$('claimplat').disabled=true;
     try{var r=await p.connect();st=await fetch('/api/state').then(function(x){return x.json()});window.SPAMPAD_DEVNET_PROXY=!!st.devnetProxy;await fn(p,r.publicKey.toString())}catch(e){console.error(e);plog('Stopped')('err',(e&&e.message)||String(e))}
     $('mkplat').disabled=$('claimplat').disabled=false;
   }
   $('mkplat').addEventListener('click',function(){withWallet(async function(p,user){
-    var id=await window.Meme DeskLaunch.createPlatform({cluster:st.cluster,programId:st.program,wallet:p,user:user,web:location.origin,img:location.origin+'/apple-touch-icon.png',feeBps:Math.round(parseFloat($('pfee').value)*100),creatorFeeBps:Math.round(parseFloat($('cfee').value)*100)},plog);
+    var id=await window.SpamPadLaunch.createPlatform({cluster:st.cluster,programId:st.program,wallet:p,user:user,web:location.origin,img:location.origin+'/apple-touch-icon.png',feeBps:Math.round(parseFloat($('pfee').value)*100),creatorFeeBps:Math.round(parseFloat($('cfee').value)*100)},plog);
     plog('Platform address')('ok',id+'  (set PLATFORM_ID to this)');
   })});
   $('claimplat').addEventListener('click',function(){withWallet(async function(p,user){
     if(!st.ownPlatform){plog('Platform')('err','PLATFORM_ID is not set');return}
-    var n=await window.Meme DeskLaunch.platformFees(st.cluster,st.program,st.platformId);
+    var n=await window.SpamPadLaunch.platformFees(st.cluster,st.program,st.platformId);
     if(!(n>0)){plog('Platform fees')('ok','nothing to claim');return}
     plog('Waiting')('ok',n.toFixed(6)+' SOL');
-    await window.Meme DeskLaunch.claimPlatformFees({cluster:st.cluster,programId:st.program,platformId:st.platformId,wallet:p,user:user},plog);
+    await window.SpamPadLaunch.claimPlatformFees({cluster:st.cluster,programId:st.program,platformId:st.platformId,wallet:p,user:user},plog);
   })});
   $('go').addEventListener('click',load);
   $('tok').addEventListener('keydown',function(e){if(e.key==='Enter')load()});

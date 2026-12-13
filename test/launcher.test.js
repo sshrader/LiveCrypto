@@ -164,3 +164,12 @@ test('sign out clears the cookie; repeated wrong tokens get locked out', async (
   assert.equal(last, 429);
   assert.equal((await post('/admin/login', { token: TOKEN })).status, 429); // even the right token waits
 });
+
+test('every launcher page script is valid JavaScript (a rename once broke the platform tools page)', async () => {
+  const vm = await import('node:vm');
+  const fsx = await import('node:fs');
+  for (const f of ['index.html', 'admin.html', 'coin.html']) {
+    const html = fsx.readFileSync(new URL('../launcher/' + f, import.meta.url), 'utf8');
+    for (const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) assert.doesNotThrow(() => new vm.Script(m[1]), f);
+  }
+});
