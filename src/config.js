@@ -66,6 +66,10 @@ export function loadConfig(env = process.env) {
     llmBase: (env.LLM_BASE_URL || 'https://openrouter.ai/api/v1').replace(/\/+$/, ''),
     llmModel: env.LLM_MODEL || 'nvidia/nemotron-3-ultra-550b-a55b:free,inclusionai/ling-3.2-flash:free,thinkingmachines/inkling-2-small:free',
     llmDelayMs: int(env.LLM_DELAY_MS, 4000),
+    // Optional backup writer, used when the main one is rate limited or down. Defaults to Google's free Gemini endpoint.
+    llm2Key: env.LLM2_API_KEY || '',
+    llm2Base: (env.LLM2_BASE_URL || 'https://generativelanguage.googleapis.com/v1beta/openai').replace(/\/+$/, ''),
+    llm2Model: env.LLM2_MODEL || 'gemini-3.8-flash,gemini-2.5-flash',
     openaiKey: env.OPENAI_API_KEY || '',
     ttsModel: env.OPENAI_TTS_MODEL || 'gpt-4o-mini-tts',
     voiceLotti: env.TTS_VOICE_LOTTI || 'coral',

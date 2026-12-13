@@ -120,3 +120,15 @@ npm test
 ## Free AI voices (Kokoro)
 
 Set `TTS_PROVIDER=kokoro` on Railway and keep the Volume at `/data`. The server downloads the open-source Kokoro model (about 100 MB, once, into `/data/models`) and makes one clip per spoken line, saved in `/data/audio` and reused. It needs a few hundred MB of RAM and runs on the CPU, one clip at a time, so the first stories after a deploy appear a little later. If the model cannot load, `/api/status` shows `voiceError`, the stories still go out, and the page uses the browser's voices. The page needs "Studio voices (AI)" selected, which is the default when clips exist.
+
+## Backup writer (free Gemini)
+
+If the main writer (for example OpenRouter's free models) hits its daily limit, set a second one and the server will use it for whatever the main writer could not do:
+
+| Variable | Default | What it is |
+|---|---|---|
+| `LLM2_API_KEY` | none | A free key from Google AI Studio (aistudio.google.com/apikey). Setting it turns the backup on. |
+| `LLM2_BASE_URL` | `https://generativelanguage.googleapis.com/v1beta/openai` | Gemini's OpenAI-compatible address |
+| `LLM2_MODEL` | `gemini-3.8-flash,gemini-2.5-flash` | Comma separated; tried in order if one is unavailable |
+
+`/api/status` shows `writer` with the backup named once it is on. To use Gemini as the only writer, set `LLM_API_KEY`, `LLM_BASE_URL` and `LLM_MODEL` to the same values instead.

@@ -37,7 +37,7 @@ export const writerReady = (cfg) =>
   cfg.mockLlm || (cfg.llmProvider === 'openai' ? !!(cfg.llmKey || /localhost|127\.0\.0\.1/.test(cfg.llmBase)) : !!cfg.anthropicKey);
 export const writerLabel = (cfg) =>
   cfg.mockLlm ? 'mock'
-    : cfg.llmProvider === 'openai' ? (writerReady(cfg) ? `${cfg.llmModel.split(',')[0].trim()}${cfg.llmModel.includes(',') ? ' (+fallbacks)' : ''} via ${new URL(cfg.llmBase).host}` : 'not configured')
+    : cfg.llmProvider === 'openai' ? (writerReady(cfg) ? `${cfg.llmModel.split(',')[0].trim()}${cfg.llmModel.includes(',') ? ' (+fallbacks)' : ''} via ${new URL(cfg.llmBase).host}${cfg.llm2Key ? `, backup ${cfg.llm2Model.split(',')[0].trim()} via ${new URL(cfg.llm2Base).host}` : ''}` : 'not configured')
     : cfg.anthropicKey ? `claude (${cfg.model})` : 'not configured';
 
 /** Pull the first complete JSON object out of a model reply (handles code fences and chatter). */
@@ -62,7 +62,7 @@ const SHAPE = `Reply with ONLY one JSON object, no markdown and no commentary, i
 {"stories":[{"itemId":"<the item id>","kind":"breaking|desk|trending","tag":"MARKETS","headline":"...","summary":"...","stat":{"label":"BTC","value":"$83.1K","sub":"SOURCE NAME","dir":"up|down|flat"},"facts":[{"k":"LABEL","v":"VALUE","s":"ok|warn|bad"},{"k":"..","v":"..","s":"ok"},{"k":"..","v":"..","s":"warn"}],"lines":[{"who":"lotti","text":"..."},{"who":"bram","text":"..."},{"who":"lotti","text":"..."},{"who":"bram","text":"..."}]}]}`;
 
 /** OpenAI-compatible writer: one item per request, JSON in plain text (free models are unreliable at tool calls). */
-async function generateOpenAI(items, cfg, deps, feedback = {}) {
+async function generateOpenAIOnce(items, cfg, deps, feedback = {}) {
   const out = [];
   out.notes = {};
   const models = String(cfg.llmModel).split(',').map((m) => m.trim()).filter(Boolean);
@@ -132,6 +132,34 @@ async function generateOpenAI(items, cfg, deps, feedback = {}) {
       const head = String(text).replace(/\s+/g, ' ').trim().slice(0, 140);
       out.notes[item.id] = `reply was not usable JSON${finish ? ` (finish: ${finish})` : ''}: ${head}`;
       deps.log?.('unusable writer reply for', item.id, head);
+    }
+  }
+  return out;
+}
+
+const backupReady = (cfg) => !!cfg.llm2Key;
+async function generateOpenAI(items, cfg, deps, feedback = {}) {
+  let out;
+  try {
+    out = await generateOpenAIOnce(items, cfg, deps, feedback);
+  } catch (e) {
+    if (!backupReady(cfg)) throw e;
+    deps.log?.(`main writer failed (${e.message}), trying the backup writer`);
+    out = [];
+    out.notes = {};
+    out.primaryError = e.message;
+  }
+  // Items the main writer never got to (rate limit, outage) go to the backup writer.
+  const left = items.filter((it) => !out.some((st) => st.itemId === it.id) && !String(out.notes?.[it.id] || '').startsWith('reply was not usable'));
+  if (left.length && backupReady(cfg)) {
+    const cfg2 = { ...cfg, llmKey: cfg.llm2Key, llmBase: cfg.llm2Base, llmModel: cfg.llm2Model };
+    try {
+      const more = await generateOpenAIOnce(left, cfg2, deps, feedback);
+      for (const st of more) out.push(st);
+      Object.assign(out.notes, more.notes);
+    } catch (e2) {
+      if (!out.length) throw new Error(`${out.primaryError || 'main writer failed'}; backup writer: ${e2.message}`);
+      for (const it of left) out.notes[it.id] = `backup writer failed: ${e2.message}`;
     }
   }
   return out;

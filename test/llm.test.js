@@ -82,3 +82,26 @@ test('a model that 404s falls through to the next one in LLM_MODEL', async () =>
   assert.equal(out.length, 2);
   assert.match(writerLabel(cfg), /^gone:free \(\+fallbacks\)/);
 });
+
+test('backup writer: when the main one is rate limited, the items go to the backup', async () => {
+  const cfg = loadConfig({ LLM_API_KEY: 'main', LLM2_API_KEY: 'backup', LLM_DELAY_MS: '0' });
+  assert.match(writerLabel(cfg), /backup gemini.*generativelanguage\.googleapis\.com/);
+  const hosts = [];
+  const fetchImpl = async (url, opts) => {
+    hosts.push(new URL(url).host + ' ' + opts.headers.authorization);
+    if (url.includes('openrouter')) return res({ error: { message: 'busy' } }, 429);
+    const s = mockStories([item('x')])[0];
+    return res({ choices: [{ message: { content: JSON.stringify({ stories: [s] }) } }] });
+  };
+  const out = await generateStories([item('a'), item('b')], { ...cfg, llmDelayMs: 0 }, { ...deps(fetchImpl), sleep: async () => {} });
+  assert.deepEqual(out.map((s) => s.itemId), ['a', 'b']);
+  assert.ok(hosts.some((h) => h === 'generativelanguage.googleapis.com Bearer backup'));
+});
+
+test('backup writer: if both are down the error names both; without a backup nothing changes', async () => {
+  const down = async () => res({ error: { message: 'busy' } }, 429);
+  const both = loadConfig({ LLM_API_KEY: 'main', LLM2_API_KEY: 'backup', LLM_DELAY_MS: '0' });
+  await assert.rejects(() => generateStories([item('a')], both, { ...deps(down), sleep: async () => {} }), /backup writer/);
+  const solo = loadConfig({ LLM_API_KEY: 'main', LLM_DELAY_MS: '0' });
+  await assert.rejects(() => generateStories([item('a')], solo, { ...deps(down), sleep: async () => {} }), /429/);
+});
