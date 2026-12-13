@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { attachAudio, backfillAudio, pruneAudio, ttsProvider, ttsEnabled, stopKokoro, kokoroState } from '../src/tts.js';
+import { toPcm16Wav } from '../src/kokoro-worker.mjs';
+import { clipUrl, attachAudio, backfillAudio, pruneAudio, ttsProvider, ttsEnabled, stopKokoro, kokoroState } from '../src/tts.js';
 import { testConfig } from './helpers.js';
 
 const story = () => ({ id: 's1', lines: [['lotti', 'Hello there.'], ['bram', 'Good evening.']] });
@@ -64,7 +65,10 @@ test('the voice runs in its own process and comes back as a .wav clip', async ()
     const out = await attachAudio(story(), testConfig({ dataDir, ttsProvider: 'kokoro' }), { log: () => {} });
     assert.equal(out.lines.length, 2);
     for (const l of out.lines) assert.match(l[2], /\.wav$/);
-    assert.equal((await fs.readFile(path.join(dataDir, 'audio', path.basename(out.lines[1][2])))).toString(), 'RIFFfake');
+    const wav = await fs.readFile(path.join(dataDir, 'audio', path.basename(out.lines[1][2])));
+    assert.equal(wav.toString('ascii', 0, 4), 'RIFF');
+    assert.equal(wav.readUInt16LE(20), 1); // plain 16-bit PCM, not float
+    assert.equal(wav.readUInt16LE(34), 16);
     assert.equal(kokoroState.ready, true);
   } finally { stopKokoro(); delete process.env.KOKORO_FAKE; }
 });
@@ -75,7 +79,7 @@ test('older stories without voices get them filled in, and a failure leaves them
   let saves = 0;
   const store = { state: { stories: [
     { id: 'old', lines: [['lotti', 'Old news.'], ['bram', 'Still news.']] },
-    { id: 'done', lines: [['lotti', 'x', '/audio/' + 'a'.repeat(40) + '.wav']] },
+    { id: 'done', lines: [['lotti', 'x', clipUrl(cfg, 'lotti', 'x')]] },
   ] }, save: async () => { saves++; } };
   const deps = { log: () => {}, retryDelayMs: 1, kokoroSynth: async () => Buffer.from('RIFFx') };
   assert.equal(await backfillAudio(cfg, deps, store), 1);
@@ -84,4 +88,30 @@ test('older stories without voices get them filled in, and a failure leaves them
   const bad = { state: { stories: [{ id: 'o', lines: [['lotti', 'Nope.']] }] }, save: async () => {} };
   assert.equal(await backfillAudio(cfg, { ...deps, kokoroSynth: async () => { throw new Error('x'); } }, bad), 0);
   assert.equal(bad.state.stories[0].lines[0][2], undefined);
+});
+
+test('toPcm16Wav writes a valid 16-bit mono WAV', () => {
+  const w = toPcm16Wav(new Float32Array([0, 1, -1, 0.5]), 24000);
+  assert.equal(w.toString('ascii', 0, 4), 'RIFF');
+  assert.equal(w.toString('ascii', 8, 12), 'WAVE');
+  assert.equal(w.readUInt16LE(20), 1);
+  assert.equal(w.readUInt16LE(22), 1);
+  assert.equal(w.readUInt32LE(24), 24000);
+  assert.equal(w.readUInt32LE(40), 8);
+  assert.equal(w.length, 44 + 8);
+  assert.equal(w.readInt16LE(46), 32767);
+  assert.equal(w.readInt16LE(48), -32768);
+});
+
+test('clips made in the older float format are re-voiced', async () => {
+  const dataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'tts-'));
+  const cfg = testConfig({ dataDir, ttsProvider: 'kokoro' });
+  const store = { state: { stories: [{ id: 'o', lines: [['lotti', 'Hi.', '/audio/' + 'd'.repeat(40) + '.wav']] }] }, save: async () => {} };
+  const deps = { log: () => {}, retryDelayMs: 1, kokoroSynth: async () => Buffer.from('RIFFx') };
+  assert.equal(await backfillAudio(cfg, deps, store), 1);
+  assert.equal(store.state.stories[0].lines[0][2], clipUrl(cfg, 'lotti', 'Hi.'));
+  // and if the new clip cannot be made, the old one stays
+  const keep = { state: { stories: [{ id: 'o', lines: [['lotti', 'Yo.', '/audio/' + 'e'.repeat(40) + '.wav']] }] }, save: async () => {} };
+  await backfillAudio(cfg, { ...deps, kokoroSynth: async () => { throw new Error('x'); } }, keep);
+  assert.equal(keep.state.stories[0].lines[0][2], '/audio/' + 'e'.repeat(40) + '.wav');
 });

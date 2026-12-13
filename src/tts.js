@@ -8,6 +8,13 @@ import { sha1 } from './util.js';
 export const ttsProvider = (cfg) => (cfg.ttsProvider === 'kokoro' ? 'kokoro' : cfg.openaiKey && cfg.ttsProvider !== 'off' ? 'openai' : 'none');
 export const ttsEnabled = (cfg) => ttsProvider(cfg) !== 'none';
 
+/** The URL a line's clip will have for the current voice settings. Kokoro keys are versioned ('kokoro16' = 16-bit WAV). */
+export function clipUrl(cfg, who, text) {
+  const kokoro = ttsProvider(cfg) === 'kokoro';
+  const voice = kokoro ? (who === 'lotti' ? cfg.kokoroVoiceLotti : cfg.kokoroVoiceBram) : who === 'lotti' ? cfg.voiceLotti : cfg.voiceBram;
+  return `/audio/${sha1(`${kokoro ? 'kokoro16' : cfg.ttsModel}|${voice}|${who}|${text}`)}.${kokoro ? 'wav' : 'mp3'}`;
+}
+
 const exists = (f) => fs.access(f).then(() => true, () => false);
 
 // ---- OpenAI voices (paid) ----
@@ -105,7 +112,7 @@ export async function attachAudio(story, cfg, deps) {
     const lines = [];
     for (const [who, text] of story.lines) {
       const voice = kokoro ? (who === 'lotti' ? cfg.kokoroVoiceLotti : cfg.kokoroVoiceBram) : who === 'lotti' ? cfg.voiceLotti : cfg.voiceBram;
-      const key = sha1(`${kokoro ? 'kokoro' : cfg.ttsModel}|${voice}|${who}|${text}`);
+      const key = sha1(`${kokoro ? 'kokoro16' : cfg.ttsModel}|${voice}|${who}|${text}`);
       const file = path.join(dir, key + '.' + ext);
       if (!(await exists(file))) {
         let buf;
@@ -168,9 +175,13 @@ export async function backfillAudio(cfg, deps, store) {
   let done = 0;
   try {
     for (const story of store.state.stories) {
-      if (story.lines.every((l) => l[2])) continue;
-      await attachAudio(story, cfg, deps);
-      if (story.lines.every((l) => l[2])) {
+      // Voice stories with no clips, or clips made with other voice settings or an older format.
+      const stale = (st) => st.lines.some(([who, text, url]) => url !== clipUrl(cfg, who, text));
+      if (!stale(story)) continue;
+      const out = await attachAudio({ ...story, lines: story.lines.map(([w, t]) => [w, t]) }, cfg, deps);
+      // Keep the old clips if the new ones could not be made.
+      if (out && out.lines && out.lines.every((l) => l[2])) story.lines = out.lines;
+      if (!stale(story)) {
         done++;
         await store.save();
       }

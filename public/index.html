@@ -1167,6 +1167,44 @@ body.live-mode.needs-tap .soundbtn { display: block; }
   }
 
   /* ------------------------- Studio voices (pre-recorded clips) ------------------------- */
+  /* Phones only let sound start from inside a tap. Do all the unlocking in one place, inside that tap. */
+  var silentEl = null;
+  function primeAudio() {
+    try { ensureAudio(); } catch (e) {}
+    try { if (studio.ctx && studio.ctx.state === 'suspended') studio.ctx.resume(); } catch (e) {}
+    try { if (typeof beepCtx !== 'undefined' && beepCtx && beepCtx.state === 'suspended') beepCtx.resume(); } catch (e) {}
+    try {
+      // A silent clip played inside the tap moves iPhones to "playback" audio, so the ring/silent switch no longer mutes the show.
+      if (!silentEl) {
+        var n = 800, b = new Uint8Array(44 + n), v = new DataView(b.buffer);
+        var w = function (o, t) { for (var k = 0; k < t.length; k++) b[o + k] = t.charCodeAt(k); };
+        w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true);
+        v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true);
+        v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true);
+        for (var q = 0; q < n; q++) b[44 + q] = 128;
+        silentEl = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' })));
+        silentEl.setAttribute('playsinline', '');
+      }
+      var pr = silentEl.play(); if (pr && pr.catch) pr.catch(function () {});
+    } catch (e) {}
+    try { if (hasTTS) { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) {}
+  }
+  var rearmed = false;
+  function rearmUnlock() {
+    // The phone is still blocking sound: show the prompt again and unlock on the next tap.
+    document.body.classList.add('needs-tap');
+    if (rearmed) return;
+    rearmed = true;
+    var evs = ['pointerdown', 'touchend', 'click', 'keydown'];
+    var once = function () {
+      evs.forEach(function (e) { document.removeEventListener(e, once, true); });
+      rearmed = false;
+      primeAudio();
+      document.body.classList.remove('needs-tap');
+    };
+    evs.forEach(function (e) { document.addEventListener(e, once, true); });
+  }
+
   function ensureAudio() {
     if (studio.ctx) {
       if (studio.ctx.state === 'suspended' && studio.ctx.resume) { try { studio.ctx.resume(); } catch (e) {} }
@@ -1181,6 +1219,7 @@ body.live-mode.needs-tap .soundbtn { display: block; }
       studio.buf = new Uint8Array(studio.analyser.fftSize);
       studio.gain = studio.ctx.createGain();
       studio.gain.gain.value = $('voiceOn').checked ? 1 : 0;
+      studio.ctx.onstatechange = function () { if (studio.ctx && studio.ctx.state === 'running') document.body.classList.remove('needs-tap'); };
       studio.analyser.connect(studio.gain);
       studio.gain.connect(studio.ctx.destination);
       if (studio.ctx.state === 'suspended' && studio.ctx.resume) studio.ctx.resume();
@@ -1259,6 +1298,7 @@ body.live-mode.needs-tap .soundbtn { display: block; }
           src.connect(studio.analyser);
           dur = buffer.duration;
           src.onended = function () { finish(); };
+          if (studio.ctx.state !== 'running') { try { studio.ctx.resume(); } catch (e) {} rearmUnlock(); }
           src.start();
           t0 = studio.ctx.currentTime;
           studio.playing = true;
@@ -1503,7 +1543,7 @@ body.live-mode.needs-tap .soundbtn { display: block; }
       document.body.classList.remove('needs-tap');
       ['pointerdown', 'keydown', 'touchend', 'click'].forEach(function (ev) { document.removeEventListener(ev, onGesture, true); });
       beep(1, 0.01, 0.0001);
-      if ($('voiceMode').value === 'studio') ensureAudio();
+      primeAudio();
       if (gate.phase === 'news') { if (restart && state.running) pause(); if (!state.running) start(); }
     }
     function onGesture() { unlock(true); }
