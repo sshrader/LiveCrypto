@@ -656,6 +656,29 @@ body.live-mode.needs-tap .soundbtn { display: block; }
             <linearGradient id="tie" x1="0" y1="0" x2="1" y2="0">
               <stop offset="0" stop-color="#d8583a"/><stop offset="0.5" stop-color="#b8402a"/><stop offset="1" stop-color="#7e2616"/>
             </linearGradient>
+                      <radialGradient id="calWhite" cx="0.38" cy="0.28" r="0.9">
+              <stop offset="0" stop-color="#fffdf8"/><stop offset="0.6" stop-color="#f6eddc"/><stop offset="1" stop-color="#d9c7a8"/>
+            </radialGradient>
+            <radialGradient id="calOrange" cx="0.4" cy="0.3" r="0.9">
+              <stop offset="0" stop-color="#ffc07a"/><stop offset="0.55" stop-color="#ee8a2e"/><stop offset="1" stop-color="#b9561a"/>
+            </radialGradient>
+            <radialGradient id="calBlack" cx="0.4" cy="0.3" r="0.9">
+              <stop offset="0" stop-color="#5a5a68"/><stop offset="0.5" stop-color="#2a2a33"/><stop offset="1" stop-color="#0e0e14"/>
+            </radialGradient>
+            <radialGradient id="calEye" cx="0.45" cy="0.3" r="0.8">
+              <stop offset="0" stop-color="#fff3b0"/><stop offset="0.5" stop-color="#e6a82a"/><stop offset="1" stop-color="#7a4f10"/>
+            </radialGradient>
+            <clipPath id="catHeadClip"><ellipse cx="440" cy="362" rx="121" ry="99"/></clipPath>
+            <radialGradient id="shibaFur" cx="0.36" cy="0.26" r="0.9">
+              <stop offset="0" stop-color="#ffc98a"/><stop offset="0.5" stop-color="#e68a35"/><stop offset="1" stop-color="#a24f16"/>
+            </radialGradient>
+            <radialGradient id="shibaWhite" cx="0.4" cy="0.3" r="0.9">
+              <stop offset="0" stop-color="#fffdf6"/><stop offset="0.7" stop-color="#f7ecd6"/><stop offset="1" stop-color="#dcc7a0"/>
+            </radialGradient>
+            <linearGradient id="shibaEar" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#f09a45"/><stop offset="1" stop-color="#a24f16"/>
+            </linearGradient>
+            <clipPath id="dogHeadClip"><ellipse cx="850" cy="366" rx="114" ry="95"/></clipPath>
           </defs>
 
           <!-- Lotti, the cat -->
@@ -668,35 +691,38 @@ body.live-mode.needs-tap .soundbtn { display: block; }
               <path d="M465 462 L488 472 L450 548 L440 524 Z" fill="#8a6120"/>
               <circle cx="486" cy="500" r="7" fill="#f6efe2"/>
               <ellipse cx="483" cy="497" rx="3" ry="2" fill="#fff" opacity="0.8"/>
-              <!-- ears -->
-              <path d="M346 326 C336 272 344 240 360 228 C392 236 418 256 426 284 Z" fill="url(#catEar)"/>
-              <path d="M534 326 C544 272 536 240 520 228 C488 236 462 256 454 284 Z" fill="url(#catEar)"/>
+              <!-- ears: calico, one orange, one black -->
+              <path d="M346 326 C336 272 344 240 360 228 C392 236 418 256 426 284 Z" fill="url(#calOrange)"/>
+              <path d="M534 326 C544 272 536 240 520 228 C488 236 462 256 454 284 Z" fill="url(#calBlack)"/>
               <path d="M362 300 C358 274 364 256 371 248 C390 256 403 266 407 284 Z" fill="url(#catEarIn)"/>
               <path d="M518 300 C522 274 516 256 509 248 C490 256 477 266 473 284 Z" fill="url(#catEarIn)"/>
-              <!-- head -->
+              <!-- head: mostly white with orange and black patches -->
               <ellipse cx="440" cy="466" rx="92" ry="14" fill="#000" opacity="0.28" filter="url(#blur2)"/>
-              <ellipse cx="440" cy="362" rx="121" ry="99" fill="url(#catFur)"/>
+              <ellipse cx="440" cy="362" rx="121" ry="99" fill="url(#calWhite)"/>
+              <g clip-path="url(#catHeadClip)">
+                <path d="M300 250 C330 236 400 240 440 258 C432 292 410 312 386 322 C366 332 352 352 340 392 C322 380 304 372 296 366 Z" fill="url(#calOrange)"/>
+                <path d="M590 240 C560 232 490 236 452 262 C462 290 486 306 506 312 C528 320 538 346 548 384 C566 372 584 364 592 356 Z" fill="url(#calBlack)"/>
+                <ellipse cx="510" cy="398" rx="30" ry="20" fill="url(#calOrange)" transform="rotate(-18 510 398)"/>
+                <path d="M440 262 C452 272 450 288 440 294 C430 288 428 272 440 262 Z" fill="url(#calOrange)" opacity="0.95"/>
+              </g>
               <ellipse cx="440" cy="362" rx="119" ry="97" fill="none" stroke="url(#rimR)" stroke-width="3"/>
-              <path d="M440 268 v24 M416 273 q2 13 8 22 M464 273 q-2 13 -8 22" fill="none" stroke="#b9591a" stroke-width="7" stroke-linecap="round" opacity="0.75"/>
-              <ellipse cx="404" cy="308" rx="58" ry="22" fill="#fff" opacity="0.28" transform="rotate(-16 404 308)" filter="url(#blur2)"/>
-              <ellipse cx="376" cy="384" rx="22" ry="13" fill="#ff8aa5" opacity="0.45" filter="url(#blur2)"/>
-              <ellipse cx="504" cy="384" rx="22" ry="13" fill="#ff8aa5" opacity="0.45" filter="url(#blur2)"/>
+              <ellipse cx="404" cy="308" rx="58" ry="22" fill="#fff" opacity="0.22" transform="rotate(-16 404 308)" filter="url(#blur2)"/>
+              <ellipse cx="376" cy="388" rx="22" ry="13" fill="#ff8aa5" opacity="0.4" filter="url(#blur2)"/>
+              <ellipse cx="504" cy="388" rx="22" ry="13" fill="#ff8aa5" opacity="0.4" filter="url(#blur2)"/>
               <ellipse cx="440" cy="398" rx="56" ry="39" fill="url(#catMuzzle)"/>
-              <ellipse cx="428" cy="380" rx="26" ry="10" fill="#fff" opacity="0.45" filter="url(#blur2)"/>
-              <g stroke="#fff6e4" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.85">
+              <ellipse cx="428" cy="380" rx="26" ry="10" fill="#fff" opacity="0.5" filter="url(#blur2)"/>
+              <g stroke="#b8a68a" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.8">
                 <path d="M388 392 L318 378 M388 399 L314 402 M390 406 L322 424"/>
                 <path d="M492 392 L562 378 M492 399 L566 402 M490 406 L558 424"/>
               </g>
               <g class="blink">
-                <ellipse cx="394" cy="342" rx="25" ry="26" fill="#b9651f" opacity="0.28"/>
-                <circle cx="394" cy="340" r="20" fill="url(#catEye)"/>
+                <circle cx="394" cy="340" r="21" fill="url(#calEye)"/>
                 <ellipse cx="394" cy="341" rx="8.5" ry="14" fill="#120d0b"/>
                 <circle cx="387" cy="332" r="6.5" fill="#fff"/>
                 <circle cx="400" cy="348" r="3" fill="#fff" opacity="0.85"/>
               </g>
               <g class="blink b2">
-                <ellipse cx="486" cy="342" rx="25" ry="26" fill="#b9651f" opacity="0.28"/>
-                <circle cx="486" cy="340" r="20" fill="url(#catEye)"/>
+                <circle cx="486" cy="340" r="21" fill="url(#calEye)"/>
                 <ellipse cx="486" cy="341" rx="8.5" ry="14" fill="#120d0b"/>
                 <circle cx="479" cy="332" r="6.5" fill="#fff"/>
                 <circle cx="492" cy="348" r="3" fill="#fff" opacity="0.85"/>
@@ -720,35 +746,36 @@ body.live-mode.needs-tap .soundbtn { display: block; }
               <path d="M841 496 L859 496 L865 560 L850 576 L835 560 Z" fill="url(#tie)"/>
               <path d="M837 478 L863 478 L859 498 L841 498 Z" fill="#9a3a23"/>
               <path d="M912 500 L934 496 L934 512 L912 514 Z" fill="#dba944"/>
-              <!-- floppy ears -->
-              <path d="M768 296 C728 296 710 358 718 422 C724 450 758 454 772 426 C782 396 782 336 792 302 Z" fill="url(#dogEar)"/>
-              <path d="M932 296 C972 296 990 358 982 422 C976 450 942 454 928 426 C918 396 918 336 908 302 Z" fill="url(#dogEar)"/>
-              <path d="M742 318 C730 350 730 392 738 418" fill="none" stroke="#c78d5a" stroke-width="4" stroke-linecap="round" opacity="0.35"/>
-              <!-- head -->
+              <!-- pointed Shiba Inu ears -->
+              <path d="M766 306 C744 252 750 214 770 196 C804 210 832 240 840 280 Z" fill="url(#shibaEar)"/>
+              <path d="M934 306 C956 252 950 214 930 196 C896 210 868 240 860 280 Z" fill="url(#shibaEar)"/>
+              <path d="M778 286 C768 254 772 230 782 216 C804 228 820 246 826 270 Z" fill="#f5cfb4"/>
+              <path d="M922 286 C932 254 928 230 918 216 C896 228 880 246 874 270 Z" fill="#f5cfb4"/>
+              <!-- head: red-sesame fur with a white mask -->
               <ellipse cx="850" cy="470" rx="96" ry="14" fill="#000" opacity="0.3" filter="url(#blur2)"/>
-              <ellipse cx="850" cy="362" rx="108" ry="100" fill="url(#dogFur)"/>
-              <ellipse cx="850" cy="362" rx="106" ry="98" fill="none" stroke="url(#rimR)" stroke-width="3"/>
-              <path d="M850 270 Q850 300 850 316" fill="none" stroke="#f0c48f" stroke-width="16" stroke-linecap="round" opacity="0.45" filter="url(#blur2)"/>
-              <ellipse cx="814" cy="308" rx="56" ry="20" fill="#fff" opacity="0.26" transform="rotate(-14 814 308)" filter="url(#blur2)"/>
-              <ellipse cx="850" cy="418" rx="68" ry="48" fill="url(#dogMuzzle)"/>
-              <g fill="#8a5a3a" opacity="0.5">
-                <circle cx="818" cy="410" r="2.4"/><circle cx="828" cy="417" r="2.4"/><circle cx="820" cy="424" r="2.4"/>
-                <circle cx="882" cy="410" r="2.4"/><circle cx="872" cy="417" r="2.4"/><circle cx="880" cy="424" r="2.4"/>
+              <ellipse cx="850" cy="366" rx="114" ry="95" fill="url(#shibaFur)"/>
+              <g clip-path="url(#dogHeadClip)">
+                <path d="M730 372 C742 432 796 462 850 462 C904 462 958 432 970 372 C930 392 892 398 850 398 C808 398 770 392 730 372 Z" fill="url(#shibaWhite)"/>
+                <ellipse cx="850" cy="414" rx="54" ry="38" fill="url(#shibaWhite)"/>
+                <path d="M850 270 L850 330" stroke="#fbe1bb" stroke-width="14" stroke-linecap="round" opacity="0.55"/>
               </g>
-              <path d="M790 320 L832 328 M910 320 L868 328" fill="none" stroke="#5a3519" stroke-width="10" stroke-linecap="round"/>
+              <ellipse cx="850" cy="366" rx="112" ry="93" fill="none" stroke="url(#rimR)" stroke-width="3"/>
+              <ellipse cx="812" cy="310" rx="56" ry="20" fill="#fff" opacity="0.22" transform="rotate(-14 812 310)" filter="url(#blur2)"/>
+              <ellipse cx="812" cy="322" rx="12" ry="7.5" fill="#fbe3bf"/>
+              <ellipse cx="888" cy="322" rx="12" ry="7.5" fill="#fbe3bf"/>
               <g class="blink">
-                <ellipse cx="812" cy="348" rx="13" ry="12" fill="url(#dogEye)"/>
-                <circle cx="808" cy="343" r="4.2" fill="#fff"/>
-                <path d="M798 347 A14 14 0 0 1 826 347 Z" fill="#b87a3e"/>
+                <ellipse cx="812" cy="350" rx="13" ry="14" fill="url(#dogEye)"/>
+                <circle cx="808" cy="344" r="4.6" fill="#fff"/>
+                <circle cx="816" cy="355" r="2.2" fill="#fff" opacity="0.8"/>
               </g>
               <g class="blink b2">
-                <ellipse cx="888" cy="348" rx="13" ry="12" fill="url(#dogEye)"/>
-                <circle cx="884" cy="343" r="4.2" fill="#fff"/>
-                <path d="M874 347 A14 14 0 0 1 902 347 Z" fill="#b87a3e"/>
+                <ellipse cx="888" cy="350" rx="13" ry="14" fill="url(#dogEye)"/>
+                <circle cx="884" cy="344" r="4.6" fill="#fff"/>
+                <circle cx="892" cy="355" r="2.2" fill="#fff" opacity="0.8"/>
               </g>
-              <ellipse cx="850" cy="388" rx="24" ry="16" fill="url(#dogNose)"/>
-              <ellipse cx="842" cy="382" rx="9" ry="4" fill="#fff" opacity="0.55" transform="rotate(-12 842 382)"/>
-              <path d="M850 402 L850 424 M850 424 Q836 438 818 430 M850 424 Q864 438 882 430" fill="none" stroke="#6b4a2c" stroke-width="3" stroke-linecap="round"/>
+              <path d="M833 391 Q850 382 867 391 Q861 408 850 410 Q839 408 833 391 Z" fill="url(#dogNose)"/>
+              <ellipse cx="843" cy="388" rx="7" ry="3" fill="#fff" opacity="0.55"/>
+              <path d="M850 410 L850 424 M850 424 Q836 438 818 430 M850 424 Q864 438 882 430" fill="none" stroke="#5a3a22" stroke-width="3" stroke-linecap="round"/>
               <ellipse id="bramMouth" cx="850" cy="442" rx="22" ry="3" fill="#3a1d16"/>
             </g>
           </g>
