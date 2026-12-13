@@ -8,7 +8,7 @@ import { loadConfig } from './config.js';
 import { Store } from './store.js';
 import { runCycle } from './cycle.js';
 import { writerReady, writerLabel } from './llm.js';
-import { attachAudio, ttsEnabled, ttsProvider, kokoroState, stopKokoro } from './tts.js';
+import { attachAudio, backfillAudio, ttsEnabled, ttsProvider, kokoroState, stopKokoro } from './tts.js';
 import { SIGNOFF, WARMUP } from './static-segments.js';
 import { sha1 } from './util.js';
 
@@ -85,6 +85,7 @@ export function createApp(cfg, deps = {}) {
         `picked ${lastSummary.picked}, built ${lastSummary.built}, rejected ${lastSummary.rejected.length}`,
         lastSummary.errors.length ? 'errors: ' + lastSummary.errors.join('; ') : '',
       );
+      backfillAudio(cfg, d, store).catch((e) => d.log('voice backfill failed:', e.message));
       return lastSummary;
     } catch (e) {
       d.log('cycle crashed:', e.message);
@@ -240,6 +241,7 @@ export function createApp(cfg, deps = {}) {
     else if (ttsProvider(cfg) === 'kokoro') d.log('Voices: Kokoro (free, on this server). The first clips wait for the model to download.');
     await new Promise((resolve) => server.listen(port, resolve));
     firstTimer = setTimeout(() => refresh(), 3000);
+    if (ttsEnabled(cfg)) setTimeout(() => backfillAudio(cfg, d, store).catch(() => {}), 5000).unref?.();
     timer = setInterval(() => refresh(), cfg.refreshMinutes * 60_000);
     nextRunAt = Date.now() + 3000;
     firstTimer.unref?.();

@@ -159,3 +159,25 @@ export async function pruneAudio(cfg, segments, now = Date.now()) {
   }
   return removed;
 }
+
+let backfilling = false;
+/** Give stories that were built before voices were on (or whose voicing failed) their clips. Newest first, one at a time. */
+export async function backfillAudio(cfg, deps, store) {
+  if (!ttsEnabled(cfg) || backfilling) return 0;
+  backfilling = true;
+  let done = 0;
+  try {
+    for (const story of store.state.stories) {
+      if (story.lines.every((l) => l[2])) continue;
+      await attachAudio(story, cfg, deps);
+      if (story.lines.every((l) => l[2])) {
+        done++;
+        await store.save();
+      }
+    }
+  } finally {
+    backfilling = false;
+  }
+  if (done) deps.log?.(`voiced ${done} older ${done === 1 ? 'story' : 'stories'}`);
+  return done;
+}
