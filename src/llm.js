@@ -89,7 +89,7 @@ async function generateOpenAIOnce(items, cfg, deps, feedback = {}) {
           headers: {
             'content-type': 'application/json',
             ...(cfg.llmKey ? { authorization: `Bearer ${cfg.llmKey}` } : {}),
-            'x-title': 'Purr & Bark',
+            'x-title': 'Bull & Bear',
           },
           body: JSON.stringify({ ...body, model: models[mi] }),
           signal: AbortSignal.timeout(120_000),

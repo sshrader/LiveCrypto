@@ -1,6 +1,6 @@
-# Purr & Bark: live crypto news desk
+# Bull & Bear: live crypto news desk
 
-Two animated anchors (Mochi Purr the cat, Biscuit Bark the dog) read stories that a small Node server builds on a timer:
+Two animated anchors (Bella Bear and Bruno Bull) read stories that a small Node server builds on a timer:
 
 1. Every `REFRESH_MINUTES` the server reads RSS feeds (nine crypto outlets plus four Google News searches for Solana, Pump.fun and meme coins) and DexScreener's Solana data.
 2. It drops stale items and duplicates, groups the same story from several outlets, and ranks what is left.

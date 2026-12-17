@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>if(!/(^|[?&])mode=(full|controls)(&|$)/.test(location.search))document.body.classList.add('live-mode','needs-tap');</script>
-<title>Purr & Bark Live</title>
+<title>Bull & Bear Live</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 :root {
@@ -533,7 +533,7 @@ body.live-mode.needs-tap .soundbtn { display: block; }
 <main class="wrap">
   <header class="top">
     <div class="mark">
-      <span class="mark-name">Purr &amp; Bark</span>
+      <span class="mark-name">Bull &amp; Bear</span>
       <span class="mark-sub">Two anchors, one desk, headlines pulled live with sources.</span>
     </div>
     <div class="flags">
@@ -551,7 +551,7 @@ body.live-mode.needs-tap .soundbtn { display: block; }
         <div class="tv-body">
           <div class="tv-screen">
       <div class="stage" id="stage" data-live="off">
-        <svg id="scene" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A cat anchor and a dog anchor sitting behind a news desk">
+        <svg id="scene" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A bear anchor and a bull anchor sitting behind a news desk">
           <defs>
             <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" style="stop-color: var(--wall-top)"/>
@@ -580,7 +580,7 @@ body.live-mode.needs-tap .soundbtn { display: block; }
 
           <!-- Neon sign -->
           <rect x="30" y="56" width="340" height="164" rx="10" fill="#0a1a22" stroke="#f4a9bb" stroke-width="3"/>
-          <text x="200" y="134" text-anchor="middle" class="f-display" font-size="64" font-weight="700" textLength="290" lengthAdjust="spacingAndGlyphs" fill="#f4a9bb">PURR &amp; BARK</text>
+          <text x="200" y="134" text-anchor="middle" class="f-display" font-size="64" font-weight="700" textLength="290" lengthAdjust="spacingAndGlyphs" fill="#f4a9bb">BULL &amp; BEAR</text>
           <text x="200" y="168" text-anchor="middle" class="f-mono" font-size="15" textLength="250" lengthAdjust="spacing" fill="#dba944">LIVE &#183; MEMES &amp; MARKETS</text>
           <rect x="70" y="186" width="260" height="3" rx="1.5" fill="#dba944"/>
 
@@ -679,9 +679,33 @@ body.live-mode.needs-tap .soundbtn { display: block; }
               <stop offset="0" stop-color="#f09a45"/><stop offset="1" stop-color="#a24f16"/>
             </linearGradient>
             <clipPath id="dogHeadClip"><ellipse cx="850" cy="366" rx="114" ry="95"/></clipPath>
+            <radialGradient id="bearFur" cx="0.36" cy="0.26" r="0.9">
+              <stop offset="0" stop-color="#d79a63"/><stop offset="0.5" stop-color="#9a6238"/><stop offset="1" stop-color="#58341c"/>
+            </radialGradient>
+            <radialGradient id="bearMuzzle" cx="0.4" cy="0.3" r="0.9">
+              <stop offset="0" stop-color="#fff1d8"/><stop offset="0.7" stop-color="#ecc99b"/><stop offset="1" stop-color="#c99e6c"/>
+            </radialGradient>
+            <radialGradient id="bearEarIn" cx="0.5" cy="0.6" r="0.8">
+              <stop offset="0" stop-color="#e9b18a"/><stop offset="1" stop-color="#a8683f"/>
+            </radialGradient>
+            <radialGradient id="bearNose" cx="0.38" cy="0.3" r="0.85">
+              <stop offset="0" stop-color="#6a6a72"/><stop offset="0.5" stop-color="#25252b"/><stop offset="1" stop-color="#09090c"/>
+            </radialGradient>
+            <radialGradient id="bullFur" cx="0.36" cy="0.26" r="0.9">
+              <stop offset="0" stop-color="#b9805a"/><stop offset="0.5" stop-color="#7d4a2c"/><stop offset="1" stop-color="#3e2312"/>
+            </radialGradient>
+            <radialGradient id="bullMuzzle" cx="0.4" cy="0.3" r="0.9">
+              <stop offset="0" stop-color="#ffe6d0"/><stop offset="0.7" stop-color="#f0bfa0"/><stop offset="1" stop-color="#cf9272"/>
+            </radialGradient>
+            <linearGradient id="hornG" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0" stop-color="#c9b385"/><stop offset="0.6" stop-color="#fff3d6"/><stop offset="1" stop-color="#f2dfae"/>
+            </linearGradient>
+            <linearGradient id="bullEar" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#9a6238"/><stop offset="1" stop-color="#4a2a15"/>
+            </linearGradient>
           </defs>
 
-          <!-- Lotti, the cat -->
+          <!-- Lotti, the bear -->
           <g id="lotti" class="anchor">
             <g class="bob">
               <ellipse cx="440" cy="478" rx="112" ry="20" fill="#000" opacity="0.4" filter="url(#blur6)"/>
@@ -691,51 +715,39 @@ body.live-mode.needs-tap .soundbtn { display: block; }
               <path d="M465 462 L488 472 L450 548 L440 524 Z" fill="#8a6120"/>
               <circle cx="486" cy="500" r="7" fill="#f6efe2"/>
               <ellipse cx="483" cy="497" rx="3" ry="2" fill="#fff" opacity="0.8"/>
-              <!-- ears: calico, one orange, one black -->
-              <path d="M346 326 C336 272 344 240 360 228 C392 236 418 256 426 284 Z" fill="url(#calOrange)"/>
-              <path d="M534 326 C544 272 536 240 520 228 C488 236 462 256 454 284 Z" fill="url(#calBlack)"/>
-              <path d="M362 300 C358 274 364 256 371 248 C390 256 403 266 407 284 Z" fill="url(#catEarIn)"/>
-              <path d="M518 300 C522 274 516 256 509 248 C490 256 477 266 473 284 Z" fill="url(#catEarIn)"/>
-              <!-- head: mostly white with orange and black patches -->
+              <!-- round bear ears -->
+              <circle cx="346" cy="284" r="44" fill="url(#bearFur)"/>
+              <circle cx="534" cy="284" r="44" fill="url(#bearFur)"/>
+              <circle cx="348" cy="288" r="25" fill="url(#bearEarIn)"/>
+              <circle cx="532" cy="288" r="25" fill="url(#bearEarIn)"/>
+              <!-- head -->
               <ellipse cx="440" cy="466" rx="92" ry="14" fill="#000" opacity="0.28" filter="url(#blur2)"/>
-              <ellipse cx="440" cy="362" rx="121" ry="99" fill="url(#calWhite)"/>
-              <g clip-path="url(#catHeadClip)">
-                <path d="M300 250 C330 236 400 240 440 258 C432 292 410 312 386 322 C366 332 352 352 340 392 C322 380 304 372 296 366 Z" fill="url(#calOrange)"/>
-                <path d="M590 240 C560 232 490 236 452 262 C462 290 486 306 506 312 C528 320 538 346 548 384 C566 372 584 364 592 356 Z" fill="url(#calBlack)"/>
-                <ellipse cx="510" cy="398" rx="30" ry="20" fill="url(#calOrange)" transform="rotate(-18 510 398)"/>
-                <path d="M440 262 C452 272 450 288 440 294 C430 288 428 272 440 262 Z" fill="url(#calOrange)" opacity="0.95"/>
-              </g>
+              <ellipse cx="440" cy="362" rx="121" ry="99" fill="url(#bearFur)"/>
               <ellipse cx="440" cy="362" rx="119" ry="97" fill="none" stroke="url(#rimR)" stroke-width="3"/>
-              <ellipse cx="404" cy="308" rx="58" ry="22" fill="#fff" opacity="0.22" transform="rotate(-16 404 308)" filter="url(#blur2)"/>
-              <ellipse cx="376" cy="388" rx="22" ry="13" fill="#ff8aa5" opacity="0.4" filter="url(#blur2)"/>
-              <ellipse cx="504" cy="388" rx="22" ry="13" fill="#ff8aa5" opacity="0.4" filter="url(#blur2)"/>
-              <ellipse cx="440" cy="398" rx="56" ry="39" fill="url(#catMuzzle)"/>
-              <ellipse cx="428" cy="380" rx="26" ry="10" fill="#fff" opacity="0.5" filter="url(#blur2)"/>
-              <g stroke="#b8a68a" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.8">
-                <path d="M388 392 L318 378 M388 399 L314 402 M390 406 L322 424"/>
-                <path d="M492 392 L562 378 M492 399 L566 402 M490 406 L558 424"/>
-              </g>
+              <ellipse cx="404" cy="306" rx="58" ry="22" fill="#fff" opacity="0.2" transform="rotate(-16 404 306)" filter="url(#blur2)"/>
+              <ellipse cx="372" cy="392" rx="22" ry="13" fill="#ff8aa5" opacity="0.32" filter="url(#blur2)"/>
+              <ellipse cx="508" cy="392" rx="22" ry="13" fill="#ff8aa5" opacity="0.32" filter="url(#blur2)"/>
+              <ellipse cx="440" cy="398" rx="60" ry="42" fill="url(#bearMuzzle)"/>
+              <ellipse cx="428" cy="378" rx="26" ry="9" fill="#fff" opacity="0.45" filter="url(#blur2)"/>
               <g class="blink">
-                <circle cx="394" cy="340" r="21" fill="url(#calEye)"/>
-                <ellipse cx="394" cy="341" rx="8.5" ry="14" fill="#120d0b"/>
-                <circle cx="387" cy="332" r="6.5" fill="#fff"/>
-                <circle cx="400" cy="348" r="3" fill="#fff" opacity="0.85"/>
+                <ellipse cx="392" cy="340" rx="14" ry="16" fill="#1a0f09"/>
+                <circle cx="387" cy="333" r="5.2" fill="#fff"/>
+                <circle cx="396" cy="346" r="2.4" fill="#fff" opacity="0.8"/>
               </g>
               <g class="blink b2">
-                <circle cx="486" cy="340" r="21" fill="url(#calEye)"/>
-                <ellipse cx="486" cy="341" rx="8.5" ry="14" fill="#120d0b"/>
-                <circle cx="479" cy="332" r="6.5" fill="#fff"/>
-                <circle cx="492" cy="348" r="3" fill="#fff" opacity="0.85"/>
+                <ellipse cx="488" cy="340" rx="14" ry="16" fill="#1a0f09"/>
+                <circle cx="483" cy="333" r="5.2" fill="#fff"/>
+                <circle cx="492" cy="346" r="2.4" fill="#fff" opacity="0.8"/>
               </g>
-              <path d="M429 377 Q440 372 451 377 Q447 388 440 391 Q433 388 429 377 Z" fill="url(#catNose)"/>
-              <ellipse cx="436" cy="377" rx="5" ry="2.2" fill="#fff" opacity="0.7"/>
-              <path d="M440 391 L440 397 M440 397 Q430 407 416 400 M440 397 Q450 407 464 400" fill="none" stroke="#8a4a3a" stroke-width="3" stroke-linecap="round"/>
-              <ellipse id="lottiMouth" cx="440" cy="406" rx="20" ry="3" fill="#5a1f33"/>
+              <path d="M420 374 Q440 364 460 374 Q456 390 440 393 Q424 390 420 374 Z" fill="url(#bearNose)"/>
+              <ellipse cx="432" cy="372" rx="7" ry="2.8" fill="#fff" opacity="0.6"/>
+              <path d="M440 393 L440 399 M440 399 Q430 409 416 402 M440 399 Q450 409 464 402" fill="none" stroke="#5a3a22" stroke-width="3" stroke-linecap="round"/>
+              <ellipse id="lottiMouth" cx="440" cy="406" rx="20" ry="3" fill="#3a1d16"/>
               <ellipse id="lottiTongue" cx="440" cy="414" rx="11" ry="5" fill="#ee6f8d" opacity="0"/>
             </g>
           </g>
 
-          <!-- Bram, the dog -->
+          <!-- Bram, the bull -->
           <g id="bram" class="anchor">
             <g class="bob">
               <ellipse cx="850" cy="482" rx="116" ry="20" fill="#000" opacity="0.4" filter="url(#blur6)"/>
@@ -746,37 +758,40 @@ body.live-mode.needs-tap .soundbtn { display: block; }
               <path d="M841 496 L859 496 L865 560 L850 576 L835 560 Z" fill="url(#tie)"/>
               <path d="M837 478 L863 478 L859 498 L841 498 Z" fill="#9a3a23"/>
               <path d="M912 500 L934 496 L934 512 L912 514 Z" fill="#dba944"/>
-              <!-- pointed Shiba Inu ears -->
-              <path d="M766 306 C744 252 750 214 770 196 C804 210 832 240 840 280 Z" fill="url(#shibaEar)"/>
-              <path d="M934 306 C956 252 950 214 930 196 C896 210 868 240 860 280 Z" fill="url(#shibaEar)"/>
-              <path d="M778 286 C768 254 772 230 782 216 C804 228 820 246 826 270 Z" fill="#f5cfb4"/>
-              <path d="M922 286 C932 254 928 230 918 216 C896 228 880 246 874 270 Z" fill="#f5cfb4"/>
-              <!-- head: red-sesame fur with a white mask -->
+              <!-- horns -->
+              <path d="M776 304 C730 308 696 280 692 224 C716 262 748 276 804 280 Z" fill="url(#hornG)"/>
+              <path d="M924 304 C970 308 1004 280 1008 224 C984 262 952 276 896 280 Z" fill="url(#hornG)"/>
+              <!-- side ears -->
+              <ellipse cx="742" cy="338" rx="38" ry="17" fill="url(#bullEar)" transform="rotate(-24 742 338)"/>
+              <ellipse cx="958" cy="338" rx="38" ry="17" fill="url(#bullEar)" transform="rotate(24 958 338)"/>
+              <ellipse cx="746" cy="339" rx="22" ry="8" fill="#e9b18a" transform="rotate(-24 746 339)"/>
+              <ellipse cx="954" cy="339" rx="22" ry="8" fill="#e9b18a" transform="rotate(24 954 339)"/>
+              <!-- head -->
               <ellipse cx="850" cy="470" rx="96" ry="14" fill="#000" opacity="0.3" filter="url(#blur2)"/>
-              <ellipse cx="850" cy="366" rx="114" ry="95" fill="url(#shibaFur)"/>
-              <g clip-path="url(#dogHeadClip)">
-                <path d="M730 372 C742 432 796 462 850 462 C904 462 958 432 970 372 C930 392 892 398 850 398 C808 398 770 392 730 372 Z" fill="url(#shibaWhite)"/>
-                <ellipse cx="850" cy="414" rx="54" ry="38" fill="url(#shibaWhite)"/>
-                <path d="M850 270 L850 330" stroke="#fbe1bb" stroke-width="14" stroke-linecap="round" opacity="0.55"/>
-              </g>
+              <ellipse cx="850" cy="366" rx="114" ry="95" fill="url(#bullFur)"/>
+              <path d="M850 274 C838 296 838 330 850 352 C862 330 862 296 850 274 Z" fill="#fbe9cf" opacity="0.9"/>
+              <path d="M820 276 C830 262 842 262 850 272 C858 262 870 262 880 276 C866 270 858 274 850 282 C842 274 834 270 820 276 Z" fill="#2b170b"/>
               <ellipse cx="850" cy="366" rx="112" ry="93" fill="none" stroke="url(#rimR)" stroke-width="3"/>
-              <ellipse cx="812" cy="310" rx="56" ry="20" fill="#fff" opacity="0.22" transform="rotate(-14 812 310)" filter="url(#blur2)"/>
-              <ellipse cx="812" cy="322" rx="12" ry="7.5" fill="#fbe3bf"/>
-              <ellipse cx="888" cy="322" rx="12" ry="7.5" fill="#fbe3bf"/>
+              <ellipse cx="812" cy="310" rx="56" ry="20" fill="#fff" opacity="0.18" transform="rotate(-14 812 310)" filter="url(#blur2)"/>
+              <ellipse cx="850" cy="420" rx="72" ry="46" fill="url(#bullMuzzle)"/>
+              <ellipse cx="836" cy="396" rx="28" ry="9" fill="#fff" opacity="0.4" filter="url(#blur2)"/>
+              <path d="M794 332 L830 336" stroke="#2b170b" stroke-width="7" stroke-linecap="round"/>
+              <path d="M906 332 L870 336" stroke="#2b170b" stroke-width="7" stroke-linecap="round"/>
               <g class="blink">
-                <ellipse cx="812" cy="350" rx="13" ry="14" fill="url(#dogEye)"/>
-                <circle cx="808" cy="344" r="4.6" fill="#fff"/>
-                <circle cx="816" cy="355" r="2.2" fill="#fff" opacity="0.8"/>
+                <ellipse cx="812" cy="352" rx="13" ry="13" fill="url(#dogEye)"/>
+                <circle cx="808" cy="346" r="4.6" fill="#fff"/>
+                <circle cx="816" cy="357" r="2.2" fill="#fff" opacity="0.8"/>
               </g>
               <g class="blink b2">
-                <ellipse cx="888" cy="350" rx="13" ry="14" fill="url(#dogEye)"/>
-                <circle cx="884" cy="344" r="4.6" fill="#fff"/>
-                <circle cx="892" cy="355" r="2.2" fill="#fff" opacity="0.8"/>
+                <ellipse cx="888" cy="352" rx="13" ry="13" fill="url(#dogEye)"/>
+                <circle cx="884" cy="346" r="4.6" fill="#fff"/>
+                <circle cx="892" cy="357" r="2.2" fill="#fff" opacity="0.8"/>
               </g>
-              <path d="M833 391 Q850 382 867 391 Q861 408 850 410 Q839 408 833 391 Z" fill="url(#dogNose)"/>
-              <ellipse cx="843" cy="388" rx="7" ry="3" fill="#fff" opacity="0.55"/>
-              <path d="M850 410 L850 424 M850 424 Q836 438 818 430 M850 424 Q864 438 882 430" fill="none" stroke="#5a3a22" stroke-width="3" stroke-linecap="round"/>
-              <ellipse id="bramMouth" cx="850" cy="442" rx="22" ry="3" fill="#3a1d16"/>
+              <ellipse cx="826" cy="406" rx="9" ry="6.5" fill="#6b3a2a" transform="rotate(-12 826 406)"/>
+              <ellipse cx="874" cy="406" rx="9" ry="6.5" fill="#6b3a2a" transform="rotate(12 874 406)"/>
+              <path d="M850 414 L850 426" fill="none" stroke="#8a5238" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="850" cy="422" r="9" fill="none" stroke="#dba944" stroke-width="4"/>
+              <ellipse id="bramMouth" cx="850" cy="446" rx="22" ry="3" fill="#3a1d16"/>
             </g>
           </g>
 
@@ -787,11 +802,11 @@ body.live-mode.needs-tap .soundbtn { display: block; }
           <rect x="0" y="578" width="1280" height="5" fill="#dba944"/>
           <g class="plate" id="plateLotti">
             <rect x="345" y="540" width="190" height="30" rx="4"/>
-            <text x="440" y="562" text-anchor="middle" class="f-display" font-size="19" font-weight="700" letter-spacing="2.5">MOCHI PURR</text>
+            <text x="440" y="562" text-anchor="middle" class="f-display" font-size="19" font-weight="700" letter-spacing="2.5">BELLA BEAR</text>
           </g>
           <g class="plate" id="plateBram">
             <rect x="755" y="540" width="190" height="30" rx="4"/>
-            <text x="850" y="562" text-anchor="middle" class="f-display" font-size="19" font-weight="700" letter-spacing="2.5">BISCUIT BARK</text>
+            <text x="850" y="562" text-anchor="middle" class="f-display" font-size="19" font-weight="700" letter-spacing="2.5">BRUNO BULL</text>
           </g>
           <!-- Mugs -->
           <rect x="570" y="506" width="26" height="24" rx="4" fill="#f6efe2"/>
@@ -840,8 +855,8 @@ body.live-mode.needs-tap .soundbtn { display: block; }
         <label class="check" for="voiceOn"><input type="checkbox" id="voiceOn" checked> Voices on</label>
         <label class="sel" for="voiceMode">Voice set <select id="voiceMode"><option value="browser">Browser voices</option></select></label>
         <div class="voices" id="voiceBox" hidden>
-          <label for="voiceLotti">Mochi <select id="voiceLotti"></select></label>
-          <label for="voiceBram">Biscuit <select id="voiceBram"></select></label>
+          <label for="voiceLotti">Bella <select id="voiceLotti"></select></label>
+          <label for="voiceBram">Bruno <select id="voiceBram"></select></label>
         </div>
       </div>
 
@@ -905,8 +920,8 @@ body.live-mode.needs-tap .soundbtn { display: block; }
   var SEGMENTS = [];
 
   var ANCHORS = {
-    lotti: { name: 'Mochi Purr', pitch: 1.45, rate: 1.08, prefer: /female|samantha|zira|aria|jenny|karen|moira|susan|hazel|google uk english female/i },
-    bram:  { name: 'Biscuit Bark', pitch: 0.55, rate: 0.92, prefer: /\bmale\b|daniel|david|guy|alex|fred|mark|google uk english male|george/i }
+    lotti: { name: 'Bella Bear', pitch: 1.45, rate: 1.08, prefer: /female|samantha|zira|aria|jenny|karen|moira|susan|hazel|google uk english female/i },
+    bram:  { name: 'Bruno Bull', pitch: 0.55, rate: 0.92, prefer: /\bmale\b|daniel|david|guy|alex|fred|mark|google uk english male|george/i }
   };
 
   var state = { index: 0, lastId: null, running: false, runId: 0, cancelLine: null, ttsBroken: false, studioBroken: false };
@@ -1526,7 +1541,7 @@ body.live-mode.needs-tap .soundbtn { display: block; }
     $('gateBig').textContent = big || '';
     $('gateSub').textContent = sub || '';
     if (phase !== 'news') {
-      var cap = phase === 'standby' ? 'Starting soon. Stand by for Purr & Bark.' : phase === 'count' ? 'We go live in a moment.' : 'Welcome to Purr & Bark.';
+      var cap = phase === 'standby' ? 'Starting soon. Stand by for Bull & Bear.' : phase === 'count' ? 'We go live in a moment.' : 'Welcome to Bull & Bear.';
       if (gate.cap !== cap) { gate.cap = cap; showCaption('desk', cap); }
     } else gate.cap = null;
   }
@@ -1535,7 +1550,7 @@ body.live-mode.needs-tap .soundbtn { display: block; }
     var sh = gate.show, next;
     if (!gate.known || !sh || sh.state !== 'live') {
       next = 'standby';
-      setGate('standby', 'Purr & Bark', 'Starting soon', gate.known ? 'Stand by. The show begins shortly.' : 'Connecting...');
+      setGate('standby', 'Bull & Bear', 'Starting soon', gate.known ? 'Stand by. The show begins shortly.' : 'Connecting...');
       gate.lastBeep = -1; gate.introBeeped = false;
     } else {
       var t = (Date.now() + gate.offset - sh.startedAt) / 1000;
@@ -1544,11 +1559,11 @@ body.live-mode.needs-tap .soundbtn { display: block; }
       if (t < cd) {
         next = 'count';
         var n = Math.ceil(cd - t);
-        setGate('count', 'Going live in', String(n), 'Purr & Bark');
+        setGate('count', 'Going live in', String(n), 'Bull & Bear');
         if (n !== gate.lastBeep) { gate.lastBeep = n; if (n <= 5) beep(n === 1 ? 880 : 660, 0.18, 0.14); }
       } else if (t < cd + intro) {
         next = 'intro';
-        setGate('intro', 'Live from the desk', 'Purr & Bark', 'Meme coins, Solana and the day\u2019s crypto headlines');
+        setGate('intro', 'Live from the desk', 'Bull & Bear', 'Meme coins, Solana and the day\u2019s crypto headlines');
         if (!gate.introBeeped) { gate.introBeeped = true; stinger(); }
       } else {
         next = 'news';

@@ -66,7 +66,7 @@ test('public bits stay public: the bundle, coin metadata for pump.fun, coin page
   assert.equal((await call('/api/coin/' + me.address)).status, 404);
   const show = await call('/');
   assert.equal(show.status, 200); // the show itself stays public
-  assert.match(await show.text(), /Purr &amp; Bark|Purr & Bark/);
+  assert.match(await show.text(), /Bull &amp; Bear|Bull & Bear/);
 });
 
 test('wrong token is refused, the right one sets a locked-down cookie', async () => {

@@ -12,7 +12,7 @@ export const SIGNOFF = {
     { k: 'ADVICE', v: 'NONE', s: 'ok' },
   ],
   source: {
-    outlet: 'Purr & Bark desk',
+    outlet: 'Bull & Bear desk',
     url: '',
     date: '',
     publishedAt: '',
@@ -41,7 +41,7 @@ export const WARMUP = {
     { k: 'ADVICE', v: 'NONE', s: 'ok' },
   ],
   source: {
-    outlet: 'Purr & Bark desk',
+    outlet: 'Bull & Bear desk',
     url: '',
     date: '',
     publishedAt: '',
