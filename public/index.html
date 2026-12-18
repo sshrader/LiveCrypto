@@ -528,6 +528,9 @@ body.live-mode .tv-feet i { width: 6em; height: 1.4em; background: linear-gradie
 @media (prefers-reduced-motion: reduce) { body.live-mode .tv-glass { animation: none; } }
 .soundbtn { display: none; position: fixed; right: 16px; bottom: 16px; z-index: 50; font: 700 16px/1 var(--f-body); padding: 14px 20px; animation: gatepulse 2s ease-in-out infinite; border-radius: 999px; border: 1px solid var(--brass); background: rgba(8,18,24,.85); color: var(--text); cursor: pointer; }
 body.live-mode.needs-tap .soundbtn { display: block; }
+@keyframes beacon { 0%, 70% { opacity: 1; } 85%, 100% { opacity: 0.15; } }
+.beacon { animation: beacon 2.4s infinite; }
+@media (prefers-reduced-motion: reduce) { .beacon { animation: none; } }
 </style>
 
 <main class="wrap">
@@ -573,8 +576,7 @@ body.live-mode.needs-tap .soundbtn { display: block; }
 
           <!-- Back wall -->
           <rect x="0" y="0" width="1280" height="720" fill="url(#wall)"/>
-          <g id="skylineL"></g>
-          <g id="skylineR"></g>
+          <g id="skyline"></g>
           <circle cx="440" cy="400" r="260" fill="url(#glow)"/>
           <circle cx="850" cy="400" r="260" fill="url(#glow)"/>
 
@@ -936,26 +938,78 @@ body.live-mode.needs-tap .soundbtn { display: block; }
     for (var k in attrs) n.setAttribute(k, attrs[k]);
     return n;
   }
-  function buildSkyline(g, x0, x1, seed) {
-    var r = rng(seed), x = x0;
-    while (x < x1) {
-      var w = 30 + Math.floor(r() * 30);
-      if (x + w > x1) w = x1 - x;
-      var h = 90 + Math.floor(r() * 150);
-      var top = 528 - h;
-      g.appendChild(el('rect', { x: x, y: top, width: w, height: h, fill: '#0f2a35' }));
-      for (var wy = top + 14; wy < 510; wy += 19) {
-        for (var wx = x + 7; wx < x + w - 9; wx += 13) {
-          if (r() > 0.58) {
-            g.appendChild(el('rect', { x: wx, y: wy, width: 6, height: 8, fill: '#f1d98a', opacity: (0.35 + r() * 0.4).toFixed(2) }));
-          }
+  /* A night skyline across the whole back wall: hazy far towers, nearer lit
+     blocks, and a few landmarks that nod to New York and Chicago. */
+  function buildSkyline(g) {
+    var r = rng(11), BASE = 528;
+    function lit(x, y, w, h, op) {
+      for (var wy = y + 12; wy < Math.min(y + h - 6, BASE - 8); wy += 17) {
+        for (var wx = x + 6; wx < x + w - 8; wx += 12) {
+          if (r() > 0.55) g.appendChild(el('rect', { x: wx, y: wy, width: 5, height: 7, fill: '#f1d98a', opacity: (op * (0.4 + r() * 0.6)).toFixed(2) }));
         }
       }
-      x += w + 4;
     }
+    function mast(x, y1, y2, beacon) {
+      g.appendChild(el('rect', { x: x - 1.5, y: y1, width: 3, height: y2 - y1, fill: '#0a1d26' }));
+      if (beacon) g.appendChild(el('circle', { cx: x, cy: y1, r: 3, fill: '#ff5b4a', 'class': 'beacon' }));
+    }
+    // stars and a moon
+    for (var i = 0; i < 46; i++) g.appendChild(el('circle', { cx: Math.floor(r() * 1280), cy: 40 + Math.floor(r() * 300), r: (0.6 + r() * 1.1).toFixed(1), fill: '#e8f1ff', opacity: (0.25 + r() * 0.5).toFixed(2) }));
+    g.appendChild(el('circle', { cx: 1240, cy: 262, r: 15, fill: '#f6efd8', opacity: 0.9 }));
+    g.appendChild(el('circle', { cx: 1246, cy: 258, r: 13, fill: '#0f2a35', opacity: 0.35 }));
+    // far layer: hazy towers
+    var x = -10;
+    while (x < 1290) {
+      var w = 34 + Math.floor(r() * 44), h = 150 + Math.floor(r() * 130);
+      g.appendChild(el('rect', { x: x, y: BASE - h, width: w, height: h, fill: '#17404f', opacity: 0.7 }));
+      x += w + 2;
+    }
+    // landmarks (tops are kept below the studio screens so they show)
+    // Willis Tower style, stepped tubes and twin antennas
+    [[82, 22, 330], [104, 22, 262], [126, 22, 272], [148, 20, 346]].forEach(function (t) {
+      g.appendChild(el('rect', { x: t[0], y: t[2], width: t[1], height: BASE - t[2], fill: '#0b2530' }));
+      lit(t[0], t[2], t[1], BASE - t[2], 0.5);
+    });
+    mast(114, 224, 262, true); mast(137, 234, 272, true);
+    // Chrysler style crown
+    g.appendChild(el('rect', { x: 284, y: 336, width: 44, height: BASE - 336, fill: '#0b2530' }));
+    g.appendChild(el('rect', { x: 292, y: 304, width: 28, height: 34, fill: '#0b2530' }));
+    g.appendChild(el('path', { d: 'M290 306 Q306 240 322 306 Z', fill: '#2a5668' }));
+    g.appendChild(el('path', { d: 'M296 306 Q306 256 316 306 Z', fill: '#0b2530' }));
+    mast(306, 214, 258, true);
+    lit(284, 336, 44, BASE - 336, 0.55);
+    // Empire State style, setbacks and a tall mast
+    g.appendChild(el('rect', { x: 598, y: 404, width: 84, height: BASE - 404, fill: '#0b2530' }));
+    g.appendChild(el('rect', { x: 612, y: 346, width: 56, height: 60, fill: '#0b2530' }));
+    g.appendChild(el('rect', { x: 624, y: 304, width: 32, height: 44, fill: '#0b2530' }));
+    g.appendChild(el('rect', { x: 632, y: 282, width: 16, height: 24, fill: '#0b2530' }));
+    g.appendChild(el('rect', { x: 636, y: 262, width: 8, height: 22, fill: '#0b2530' }));
+    mast(640, 222, 262, true);
+    lit(598, 404, 84, BASE - 404, 0.6); lit(612, 346, 56, 60, 0.6); lit(624, 304, 32, 44, 0.6);
+    // Hancock style, tapering with twin antennas
+    g.appendChild(el('path', { d: 'M1022 ' + BASE + ' L1036 292 L1064 292 L1078 ' + BASE + ' Z', fill: '#0b2530' }));
+    g.appendChild(el('path', { d: 'M1030 ' + BASE + ' L1038 300 M1070 ' + BASE + ' L1062 300', stroke: '#2a5668', 'stroke-width': 1.5, fill: 'none' }));
+    mast(1043, 250, 292, true); mast(1057, 250, 292, false);
+    lit(1030, 300, 40, BASE - 300, 0.45);
+    // One World Trade style, a tapering glass spire
+    g.appendChild(el('path', { d: 'M1104 ' + BASE + ' L1104 340 L1130 246 L1156 340 L1156 ' + BASE + ' Z', fill: '#0b2530' }));
+    g.appendChild(el('path', { d: 'M1130 246 L1130 340 M1118 300 L1130 246 L1142 300', stroke: '#2a5668', 'stroke-width': 1.5, fill: 'none' }));
+    mast(1130, 206, 248, true);
+    lit(1108, 344, 44, BASE - 344, 0.5);
+    // nearer lit blocks, filling the gaps between landmarks
+    var gaps = [[0, 80], [170, 282], [330, 596], [684, 1020], [1080, 1104], [1158, 1290]];
+    gaps.forEach(function (gp) {
+      var bx = gp[0];
+      while (bx < gp[1] - 14) {
+        var bw = Math.min(30 + Math.floor(r() * 30), gp[1] - bx), bh = 70 + Math.floor(r() * 130);
+        g.appendChild(el('rect', { x: bx, y: BASE - bh, width: bw, height: bh, fill: '#0f2a35' }));
+        lit(bx, BASE - bh, bw, bh, 0.8);
+        if (r() > 0.7) g.appendChild(el('rect', { x: bx + bw / 2 - 5, y: BASE - bh - 12, width: 10, height: 12, fill: '#0a1d26' }));
+        bx += bw + 3;
+      }
+    });
   }
-  buildSkyline($('skylineL'), 20, 400, 5);
-  buildSkyline($('skylineR'), 880, 1270, 9);
+  buildSkyline($('skyline'));
 
   /* ------------------------- Key figure monitor ------------------------- */
   function drawStat(s) {
